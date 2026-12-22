@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mock 02 — Painel do Evento (Mobile-First) | PMM Eventos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       MOBILE-FIRST BASE (360px+)
+       ============================================================ */
+    :root {
+      --bg: #F4F3EE;
+      --bg-subtle: #EAE8E0;
+      --surface: #FFFFFF;
+      --ink: #0F2933;
+      --ink-muted: #4E636C;
+      --ink-soft: #71858E;
+      --border: #DFDDD3;
+      --border-strong: #C6C2B5;
+      --ev-color: #0D6E6E;
+      --ev-soft: #E3F2F2;
+      --emerald: #177E5B;
+      --emerald-soft: #E5F4EE;
+      --amber: #C9761F;
+      --amber-soft: #FBF1E4;
+      --coral: #D64550;
+      --coral-soft: #FCEBEC;
+      --violet: #5B53B8;
+      --violet-soft: #EFEEF9;
+      --tap: 44px;
+      --shadow-sm: 0 1px 3px rgba(15,41,51,.06);
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg); color: var(--ink); font-family: var(--font-sans);
+      min-height: 100dvh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    body.frame-mobile { background: #1B2D35; padding: 18px 0; }
+    body.frame-mobile .app-frame {
+      width: 390px; max-width: 100%; margin: 0 auto; min-height: 820px;
+      border-radius: 36px; overflow: hidden; border: 8px solid #0B191F;
+      box-shadow: 0 32px 70px rgba(0,0,0,.45); background: var(--bg);
+    }
+    body.frame-mobile .bottom-nav { position: sticky; }
+
+    .app-frame { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px;
+    }
+    .ev-head-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .back-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); display: grid; place-items: center;
+      text-decoration: none; font-weight: 800; flex-shrink: 0;
+    }
+    .ev-head-text { min-width: 0; }
+    .ev-head-text strong { display: block; font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-head-text span { display: block; font-size: 10.5px; color: var(--ev-color); font-weight: 700; }
+
+    .header-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-pill {
+      height: 34px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      font-family: var(--font-sans); font-size: 11px; font-weight: 700; color: var(--ink);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .icon-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .vp-only { display: none; }
+
+    /* Mock Switcher */
+    .mock-strip {
+      display: flex; gap: 6px; padding: 0 14px 9px; overflow-x: auto; scrollbar-width: none;
+    }
+    .mock-strip::-webkit-scrollbar { display: none; }
+    .mock-strip a {
+      flex-shrink: 0; text-decoration: none; font-size: 11px; font-weight: 700;
+      color: var(--ink-muted); padding: 5px 11px; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+    }
+    .mock-strip a.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* Module Tabs Bar (horizontal swipe on mobile) */
+    .tab-strip {
+      display: flex; gap: 6px; padding: 8px 14px 10px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    .t-btn {
+      flex-shrink: 0; height: 36px; padding: 0 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700; color: var(--ink-muted);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .t-btn.active { background: var(--ev-soft); border-color: var(--ev-color); color: var(--ev-color); }
+
+    /* Body Layout */
+    .workspace { flex: 1; display: flex; flex-direction: column; }
+    .desktop-sidebar { display: none; } /* Mobile uses tab-strip + bottom-nav */
+    .content {
+      flex: 1; width: 100%; max-width: 1100px; margin: 0 auto;
+      padding: 16px 14px calc(90px + env(safe-area-inset-bottom));
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em; color: var(--ev-color);
+      display: block; margin-bottom: 4px;
+    }
+    h1 { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.15; }
+    .sub { font-size: 12.5px; color: var(--ink-muted); margin-top: 4px; line-height: 1.4; }
+
+    /* KPI 2x2 mobile */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: 12px; }
+    .grid-stack { display: flex; flex-direction: column; gap: 12px; }
+    .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+    .kpi .val { font-family: var(--font-display); font-size: 26px; font-weight: 600; margin: 2px 0; }
+    .kpi .hint { font-size: 10.5px; font-weight: 700; color: var(--emerald); }
+    .kpi .hint.warn { color: var(--coral); }
+
+    .card-title { font-size: 13.5px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    /* Pills & Buttons */
+    .pill {
+      display: inline-flex; align-items: center; padding: 3px 8px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    }
+    .p-ok { background: var(--emerald-soft); color: var(--emerald); }
+    .p-warn { background: var(--coral-soft); color: var(--coral); }
+    .p-info { background: var(--ev-soft); color: var(--ev-color); }
+    .p-vip { background: var(--amber-soft); color: #9C5A12; }
+
+    .btn {
+      min-height: var(--tap); padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--ev-color); border-color: var(--ev-color); color: #fff; }
+    .btn-block { width: 100%; }
+
+    /* Check / Action Rows */
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
+    }
+    .row-item:last-child { border-bottom: 0; }
+    .dot {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 11px; font-weight: 800;
+    }
+    .dot.ok { background: var(--emerald-soft); color: var(--emerald); }
+    .dot.pend { background: var(--amber-soft); color: var(--amber); }
+
+    /* Mobile Card-List for Participants (no horizontal table overflow!) */
+    .person-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 9px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .pc-top strong { font-size: 13.5px; display: block; }
+    .pc-top span { font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+    .pc-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    /* Bar */
+    .bar-bg { height: 8px; border-radius: 99px; background: var(--bg-subtle); overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--ev-color); }
+
+    /* Badge Preview (mobile centered) */
+    .badge-card {
+      width: 100%; max-width: 290px; margin: 0 auto;
+      border-radius: 18px; overflow: hidden; background: #fff;
+      border: 1px solid var(--border); text-align: center; box-shadow: 0 12px 26px -12px rgba(15,41,51,.18);
+    }
+    .bp-slot { height: 20px; background: #EFEEE8; display: grid; place-items: center; }
+    .bp-slot span { width: 46px; height: 5px; border-radius: 99px; background: #C5C2B7; }
+    .bp-head { padding: 16px; color: #fff; }
+    .bp-cat { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .1em; background: rgba(255,255,255,.22); padding: 3px 9px; border-radius: 99px; display: inline-block; margin-bottom: 8px; }
+    .bp-avatar { width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.94); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 20px; display: grid; place-items: center; margin: 0 auto 8px; }
+    .bp-name { font-family: var(--font-display); font-size: 20px; }
+    .bp-role { font-size: 11px; opacity: .9; margin-top: 2px; }
+    .bp-body { padding: 14px; }
+    .bp-qr { width: 106px; height: 106px; margin: 0 auto 8px; padding: 7px; border-radius: 11px; border: 1px solid var(--border); }
+
+    /* Bottom Sheet for Module Toggles (mobile native feel) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15,41,51,.48); backdrop-filter: blur(3px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 480px; max-height: 82dvh; overflow-y: auto;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      padding: 12px 16px calc(22px + env(safe-area-inset-bottom));
+    }
+    .sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: #D2CFC5; margin: 0 auto 12px; }
+    .tog-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); margin-bottom: 7px; cursor: pointer; font-size: 13px; font-weight: 700;
+      min-height: var(--tap);
+    }
+    .tog-row.on { background: var(--ev-soft); border-color: var(--ev-color); color: var(--ev-color); }
+    .sw { width: 40px; height: 22px; border-radius: 99px; background: #CCC8BD; position: relative; flex-shrink: 0; }
+    .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .18s; }
+    .tog-row.on .sw { background: var(--ev-color); }
+    .tog-row.on .sw::after { transform: translateX(18px); }
+
+    /* Certificate */
+    .cert-card {
+      background: linear-gradient(180deg, #FFFDF8, #F6F0E2);
+      border: 6px double #C7A46C; border-radius: 12px; padding: 22px 16px; text-align: center;
+    }
+    .cert-card h2 { font-family: var(--font-display); font-size: 22px; margin: 8px 0; }
+    .cert-name { font-family: var(--font-display); font-size: 21px; color: var(--ev-color); border-bottom: 1px solid #CBB994; display: inline-block; padding: 0 18px 4px; margin: 8px 0; }
+
+    /* Raffle stage box */
+    .stage-box {
+      background: radial-gradient(circle at 20% 20%, #1F5B63, #0C232B 70%);
+      color: #fff; border-radius: 18px; padding: 20px;
+    }
+    .stage-box h2 { font-family: var(--font-display); font-size: 22px; margin: 8px 0 6px; }
+
+    /* Lucky Number + Bluetooth Printer + Wristband */
+    .bt-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border);
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .bt-status { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .bt-dot {
+      width: 11px; height: 11px; border-radius: 50%; background: #B8B4A8; flex-shrink: 0;
+    }
+    .bt-dot.on { background: #177E5B; box-shadow: 0 0 0 4px rgba(23,126,91,.18); }
+    .bt-dot.wait { background: #C9761F; box-shadow: 0 0 0 4px rgba(201,118,31,.2); }
+    .bt-info strong { display: block; font-size: 12.5px; }
+    .bt-info span { display: block; font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+
+    .lucky-controls { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    .lc-field label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+    .lc-field select, .lc-field input {
+      width: 100%; height: var(--tap); padding: 0 12px; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      font-family: var(--font-sans); font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+
+    .media-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .media-btn {
+      min-height: var(--tap); border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--bg); font-family: var(--font-sans); font-size: 12.5px; font-weight: 800;
+      color: var(--ink-muted); cursor: pointer;
+    }
+    .media-btn.active { border-color: var(--ev-color); background: var(--ev-soft); color: var(--ev-color); }
+
+    /* Thermal Ticket Preview (58mm look) */
+    .ticket-paper {
+      width: 100%; max-width: 248px; margin: 0 auto 14px;
+      background: #FFFDF7; border: 1px dashed #B5AF9E; border-radius: 8px;
+      padding: 16px 14px; text-align: center; font-family: var(--font-mono);
+      box-shadow: 0 8px 20px -12px rgba(15,41,51,.25);
+    }
+    .tk-head { font-size: 10px; font-weight: 700; letter-spacing: .08em; border-bottom: 1px dashed #CCC6B5; padding-bottom: 8px; margin-bottom: 10px; }
+    .tk-label { font-size: 9.5px; color: var(--ink-soft); letter-spacing: .1em; }
+    .tk-num { font-size: 32px; font-weight: 700; color: var(--ink); letter-spacing: .06em; margin: 2px 0 8px; }
+    .tk-name { font-family: var(--font-sans); font-size: 13px; font-weight: 800; }
+    .tk-meta { font-size: 10px; color: var(--ink-muted); margin-top: 2px; margin-bottom: 10px; }
+    .tk-qr { width: 88px; height: 88px; margin: 0 auto 6px; padding: 5px; border: 1px solid #DDD8CA; background: #fff; }
+    .tk-foot { font-size: 9px; color: var(--ink-soft); border-top: 1px dashed #CCC6B5; padding-top: 7px; margin-top: 8px; }
+
+    /* Wristband (Pulseira Tyvek) Preview */
+    .wristband-wrap { overflow-x: auto; padding: 6px 0 14px; }
+    .wristband {
+      min-width: 310px; max-width: 520px; margin: 0 auto; height: 74px;
+      border-radius: 10px; display: flex; align-items: center; overflow: hidden;
+      background: linear-gradient(90deg, var(--ev-color) 0%, #0F2933 64%, #FFFFFF 64%, #FFFFFF 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 20px -12px rgba(15,41,51,.3);
+    }
+    .wb-perf { width: 18px; height: 100%; border-right: 2px dashed rgba(255,255,255,.45); flex-shrink: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,.22) 0 5px, transparent 5px 10px); }
+    .wb-main { flex: 1; padding: 0 12px; color: #fff; min-width: 0; }
+    .wb-main span { display: block; font-family: var(--font-mono); font-size: 9px; opacity: .82; letter-spacing: .08em; }
+    .wb-main strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wb-main small { display: block; font-size: 10px; opacity: .88; }
+    .wb-num { width: 118px; padding: 0 8px; text-align: center; color: var(--ink); flex-shrink: 0; }
+    .wb-num span { display: block; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-soft); font-weight: 700; }
+    .wb-num strong { font-family: var(--font-mono); font-size: 19px; font-weight: 700; color: var(--ink); }
+
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lucky-toast {
+      margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+      background: var(--emerald-soft); color: var(--emerald);
+      font-size: 12px; font-weight: 700; text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .lucky-controls { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: rgba(255,255,255,.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav button, .bottom-nav a {
+      border: 0; background: transparent; text-decoration: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-family: var(--font-sans); font-size: 10px; font-weight: 700; color: var(--ink-soft);
+      min-height: 44px;
+    }
+    .bottom-nav .active { color: var(--ev-color); }
+    .bottom-nav .ico { font-size: 18px; }
+
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn .2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============================================================
+       TABLET & DESKTOP ENHANCEMENTS
+       ============================================================ */
+    @media (min-width: 768px) {
+      .vp-only { display: inline-flex; }
+      .content { padding: 22px 24px 100px; }
+      h1 { font-size: 28px; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+      .grid-2 .card + .card { margin-top: 0; }
+      .badge-grid { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+      .badge-grid .card { margin-top: 0; }
+    }
+    @media (min-width: 1080px) {
+      body:not(.frame-mobile) .tab-strip,
+      body:not(.frame-mobile) .bottom-nav { display: none; }
+      body:not(.frame-mobile) .workspace { display: grid; grid-template-columns: 244px 1fr; }
+      body:not(.frame-mobile) .desktop-sidebar {
+        display: flex; flex-direction: column; gap: 4px;
+        background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px;
+      }
+      body:not(.frame-mobile) .content { padding-bottom: 56px; }
+    }
+
+    .sb-item {
+      width: 100%; border: 0; background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px;
+      font-family: var(--font-sans); font-size: 13px; font-weight: 700; color: var(--ink-muted);
+      text-align: left;
+    }
+    .sb-item.active { background: var(--ev-soft); color: var(--ev-color); }
+
+    body.frame-mobile .content { padding: 16px 14px 24px; }
+    body.frame-mobile .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    body.frame-mobile .grid-2,
+    body.frame-mobile .badge-grid { display: flex; flex-direction: column; }
+    body.frame-mobile .tab-strip { display: flex; }
+    body.frame-mobile .desktop-sidebar { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="ev-head-left">
+          <a href="01-central-criacao-evento.html" class="back-btn" aria-label="Voltar">←</a>
+          <div class="ev-head-text">
+            <strong id="headTitle">Confraternização SEMAD</strong>
+            <span id="headMods">7 módulos ativos</span>
+          </div>
+        </div>
+        <div class="header-btns">
+          <button type="button" class="icon-pill" onclick="openSheet()">⚡ Módulos</button>
+          <button type="button" class="icon-pill vp-only" id="vpToggle" onclick="toggleFrame()">📱 390px</button>
+        </div>
+      </div>
+      <nav class="mock-strip">
+        <a href="01-central-criacao-evento.html">01 · Central & Criação</a>
+        <a href="02-painel-evento-modular.html" class="active">02 · Painel do Evento</a>
+        <a href="03-portal-participante-cracha.html">03 · Portal & Crachá</a>
+      </nav>
+    </header>
+
+    <!-- Mobile horizontal tab bar -->
+    <div class="tab-strip" id="tabStrip"></div>
+
+    <div class="workspace">
+      <aside class="desktop-sidebar" id="desktopSidebar"></aside>
+
+      <main class="content">
+        <!-- OVERVIEW -->
+        <section data-tab="overview" class="fade-in">
+          <span class="eyebrow">Mock 02 · Painel Mobile-First</span>
+          <h1 id="ovTitle">Confraternização SEMAD 2026</h1>
+          <p class="sub" id="ovSub">Toque em “⚡ Módulos” para ligar/desligar funções e ver o menu e os KPIs mudarem na hora.</p>
+
+          <div class="kpi-grid" id="ovKpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>Prontidão operacional</span><span class="pill p-info">Auto</span></div>
+              <div id="ovChecklist"></div>
+            </div>
+            <div class="card" style="margin-top:12px;">
+              <div class="card-title"><span>Ações rápidas</span></div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="btn btn-primary btn-block" onclick="switchTab('participants')">📲 Ver Participantes / Check-in</button>
+                <button class="btn btn-block" data-req="buffet" onclick="switchTab('buffet')">🍽️ Mapa do Buffet & Alergias</button>
+                <button class="btn btn-block" data-req="cracha" onclick="switchTab('cracha')">🪪 Fila de Crachás (18)</button>
+                <button class="btn btn-block" data-req="sorteio" onclick="switchTab('sorteio')">🎁 Abrir Sorteio 3D</button>
+                <button class="btn btn-block" onclick="switchTab('reports')">📄 Relatórios Dinâmicos</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PARTICIPANTS (card-list on mobile) -->
+        <section data-tab="participants" class="hidden fade-in">
+          <span class="eyebrow">Pessoas</span>
+          <h1>Participantes</h1>
+          <p class="sub" style="margin-bottom:14px;">Tags adaptadas aos módulos ativos (blusa, dieta, acompanhante).</p>
+          <div id="partCards"></div>
+        </section>
+
+        <!-- BUFFET -->
+        <section data-tab="buffet" class="hidden fade-in">
+          <span class="eyebrow">Buffet & Alimentação</span>
+          <h1>Dietas & Vouchers</h1>
+          <p class="sub" style="margin-bottom:14px;">Pronto para enviar ao catering e controlar consumo via QR.</p>
+
+          <div class="card">
+            <div class="card-title"><span>Coquetel · 19h00</span><span class="pill p-ok">378 / 498</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:76%"></div></div>
+            <p style="font-size:11.5px; color:var(--ink-muted); margin-top:6px;">Inclui 112 acompanhantes confirmados</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Alertas críticos da cozinha</span><span class="pill p-warn">34 casos</span></div>
+            <div class="row-item"><div><strong>Mariana Costa</strong><div style="font-size:11px; color:var(--coral);">Alergia severa: camarão</div></div><span class="pill p-info">Mesa 04</span></div>
+            <div class="row-item"><div><strong>Carlos Eduardo</strong><div style="font-size:11px; color:var(--ink-muted);">Intolerância à lactose</div></div><span class="pill p-info">Mesa 04</span></div>
+            <div class="row-item"><div><strong>Fernanda Nogueira</strong><div style="font-size:11px; color:var(--ink-muted);">Celíaca (sem glúten)</div></div><span class="pill p-vip">VIP</span></div>
+          </div>
+        </section>
+
+        <!-- CRACHÁS -->
+        <section data-tab="cracha" class="hidden fade-in">
+          <span class="eyebrow">Crachá & Credenciamento</span>
+          <h1>Estúdio de Crachás</h1>
+          <p class="sub" style="margin-bottom:14px;">Toque na categoria para testar cores e campos impressos.</p>
+          <div class="badge-grid">
+            <div class="badge-card">
+              <div class="bp-slot"><span></span></div>
+              <div class="bp-head" id="bpHead" style="background:linear-gradient(145deg,#0D6E6E,#0F2933);">
+                <span class="bp-cat" id="bpCat">SERVIDOR</span>
+                <div class="bp-avatar" id="bpInit">MC</div>
+                <div class="bp-name" id="bpName">Mariana Costa</div>
+                <div class="bp-role" id="bpRole">SEMAD · Coordenação de TI</div>
+              </div>
+              <div class="bp-body">
+                <div class="bp-qr">
+                  <svg viewBox="0 0 100 100" width="90" height="90"><rect width="100" height="100" fill="#fff"/><path d="M5 5h26v26H5zM10 10v16h16V10zM14 14h8v8h-8zM69 5h26v26H69zM74 10v16h16V10zM78 14h8v8h-8zM5 69h26v26H5zM10 74v16h16V74zM14 78h8v8h-8z" fill="#0F2933"/><path d="M38 10h8v8h-8zM50 10h8v14h-8zM38 24h10v10H38zM10 40h14v8H10zM32 40h16v16H32zM54 38h10v10H54zM72 40h20v8H72zM42 62h16v8H42zM66 56h12v18H66zM84 62h10v10H84zM42 78h8v16h-8zM58 78h16v14H58zM80 80h12v14H80z" fill="#0F2933"/></svg>
+                </div>
+                <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-soft);">CRED · #0142-PMM-26</div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:12px;">
+              <div class="card-title"><span>Categoria</span></div>
+              <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px;">
+                <button class="t-btn active" onclick="setBadge('servidor',this)">Servidor</button>
+                <button class="t-btn" onclick="setBadge('vip',this)">VIP</button>
+                <button class="t-btn" onclick="setBadge('palestrante',this)">Palestrante</button>
+                <button class="t-btn" onclick="setBadge('staff',this)">Staff</button>
+              </div>
+              <button class="btn btn-primary btn-block">🖨️ Imprimir fila pendente (18)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROGRAMAÇÃO -->
+        <section data-tab="programacao" class="hidden fade-in">
+          <span class="eyebrow">Programação</span>
+          <h1>Agenda & Salas</h1>
+          <div class="card" style="margin-top:12px;">
+            <div class="row-item"><div><div style="font-family:var(--font-mono); font-size:11px; color:var(--ev-color);">08:30</div><strong>Credenciamento & Coffee</strong><div style="font-size:11px; color:var(--ink-muted);">Foyer Principal</div></div><span class="pill p-ok">419/548</span></div>
+            <div class="row-item"><div><div style="font-family:var(--font-mono); font-size:11px; color:var(--ev-color);">09:30</div><strong>Keynote: Governo Digital</strong><div style="font-size:11px; color:var(--ink-muted);">Auditório · Libras ativo</div></div><span class="pill p-info">92% lot.</span></div>
+            <div class="row-item"><div><div style="font-family:var(--font-mono); font-size:11px; color:var(--ev-color);">11:00</div><strong>Oficina Prática de LGPD</strong><div style="font-size:11px; color:var(--ink-muted);">Sala ESPI 02 · máx 80</div></div><span class="pill p-vip">Espera (9)</span></div>
+          </div>
+        </section>
+
+        <!-- SORTEIO -->
+        <section data-tab="sorteio" class="hidden fade-in">
+          <span class="eyebrow">Palco ao Vivo · Impressão Térmica & Pulseira</span>
+          <h1>Sorteio & Número da Sorte</h1>
+          <div class="stage-box" style="margin-top:12px;">
+            <span class="pill" style="background:rgba(255,255,255,.16); color:#fff;">Regra: somente com check-in</span>
+            <h2>42 brindes · 312 elegíveis</h2>
+            <p style="font-size:12.5px; opacity:.85; margin-bottom:14px;">Próximo prêmio: <strong>Smart TV 50" 4K</strong>. Mantém 3D, ElevenLabs TTS e hash SHA-256 em EVT_AUDITORIA.</p>
+            <button class="btn btn-primary btn-block">Abrir Palco em Tela Cheia ↗</button>
+          </div>
+
+          <!-- Número da Sorte + Impressora Bluetooth -->
+          <div class="card" style="margin-top:12px;">
+            <div class="card-title">
+              <span>🎟️ Número da Sorte & Impressora BT</span>
+              <span class="pill p-info" id="luckyStats">312 gerados · 14 fila</span>
+            </div>
+
+            <div class="bt-bar">
+              <div class="bt-status">
+                <span class="bt-dot" id="btDot"></span>
+                <div class="bt-info">
+                  <strong id="btTitle">Impressora desconectada</strong>
+                  <span id="btSub">Web Bluetooth (ESC/POS) · 58mm ou Pulseira</span>
+                </div>
+              </div>
+              <button type="button" class="icon-pill" id="btBtn" onclick="toggleBluetooth()">🔵 Conectar BT</button>
+            </div>
+
+            <div class="lucky-controls">
+              <div class="lc-field">
+                <label>Prefixo</label>
+                <input id="luckyPrefix" value="S-" oninput="renderLuckyPreview()" />
+              </div>
+              <div class="lc-field">
+                <label>Numeração</label>
+                <select id="luckyMode" onchange="renderLuckyPreview()">
+                  <option value="seq">Sequencial (#0412)</option>
+                  <option value="rand">Aleatório 4 dígitos</option>
+                </select>
+              </div>
+              <div class="lc-field">
+                <label>Geração automática</label>
+                <select>
+                  <option>Ao fazer check-in</option>
+                  <option>Manual / por lote</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="media-switch">
+              <button type="button" class="media-btn active" id="mbTicket" onclick="setMedia('ticket')">🧾 Ticket Térmico 58mm</button>
+              <button type="button" class="media-btn" id="mbBand" onclick="setMedia('band')">🎗️ Pulseira (Tyvek)</button>
+            </div>
+
+            <!-- Preview Ticket -->
+            <div class="ticket-paper" id="pvTicket">
+              <div class="tk-head">PREFEITURA DE MANAUS · SEMAD<br/>CONFRATERNIZAÇÃO 2026</div>
+              <div class="tk-label">SEU NÚMERO DA SORTE</div>
+              <div class="tk-num" id="tkNum">S-0412</div>
+              <div class="tk-name" id="tkName">Mariana Costa</div>
+              <div class="tk-meta" id="tkMeta">DSTI / SEMAD · Check-in OK</div>
+              <div class="tk-qr">
+                <svg viewBox="0 0 100 100" width="76" height="76"><rect width="100" height="100" fill="#fff"/><path d="M5 5h26v26H5zM10 10v16h16V10zM14 14h8v8h-8zM69 5h26v26H69zM74 10v16h16V10zM78 14h8v8h-8zM5 69h26v26H5zM10 74v16h16V74zM14 78h8v8h-8z" fill="#0F2933"/><path d="M38 10h8v8h-8zM50 10h8v14h-8zM38 24h10v10H38zM10 40h14v8H10zM32 40h16v16H32zM54 38h10v10H54zM72 40h20v8H72zM42 62h16v8H42zM66 56h12v18H66zM84 62h10v10H84zM42 78h8v16h-8zM58 78h16v14H58zM80 80h12v14H80z" fill="#0F2933"/></svg>
+              </div>
+              <div class="tk-foot">Guarde para validação no palco<br/>Valide em /sorteio</div>
+            </div>
+
+            <!-- Preview Pulseira -->
+            <div class="wristband-wrap hidden" id="pvBand">
+              <div class="wristband">
+                <div class="wb-perf"></div>
+                <div class="wb-main">
+                  <span>PMM · SEMAD 2026</span>
+                  <strong id="wbName">Mariana Costa</strong>
+                  <small>DSTI · Check-in OK</small>
+                </div>
+                <div class="wb-num">
+                  <span>Nº DA SORTE</span>
+                  <strong id="wbNum">S-0412</strong>
+                </div>
+              </div>
+              <p style="font-size:10.5px; color:var(--ink-soft); text-align:center; margin-top:6px;">Deslize para visualizar · Impressora térmica de pulseira BT ou etiqueta adesiva</p>
+            </div>
+
+            <div class="btn-row-2">
+              <button type="button" class="btn" onclick="generateNextLucky()">🎲 Gerar Próximo</button>
+              <button type="button" class="btn btn-primary" onclick="printCurrentLucky()">🖨️ Imprimir Agora</button>
+            </div>
+            <div class="lucky-toast hidden" id="luckyToast"></div>
+          </div>
+
+          <!-- Fila de Impressão / Reimpressão -->
+          <div class="card">
+            <div class="card-title"><span>Fila de pulseiras / tickets</span><span class="pill p-info">1 toque</span></div>
+            <div id="luckyQueue"></div>
+          </div>
+        </section>
+
+        <!-- CERIMONIAL -->
+        <section data-tab="cerimonial" class="hidden fade-in">
+          <span class="eyebrow">Protocolo Oficial</span>
+          <h1>Mesa Diretora</h1>
+          <div class="card" style="margin-top:12px;">
+            <div class="row-item"><div><strong>1º · Prefeito Municipal</strong><div style="font-size:11px; color:var(--ink-muted);">Centro · Fala 5 min</div></div><span class="pill p-ok">OK</span></div>
+            <div class="row-item"><div><strong>2º · Secretário SEMAD</strong><div style="font-size:11px; color:var(--ink-muted);">Direita · Fala 4 min</div></div><span class="pill p-ok">OK</span></div>
+            <div class="row-item"><div><strong>3º · Presidente CMM</strong><div style="font-size:11px; color:var(--ink-muted);">Esquerda · Fala 3 min</div></div><span class="pill p-info">Aguard.</span></div>
+          </div>
+        </section>
+
+        <!-- CERTIFICADOS -->
+        <section data-tab="certificados" class="hidden fade-in">
+          <span class="eyebrow">Pós-Evento</span>
+          <h1>Certificados</h1>
+          <div class="cert-card" style="margin-top:12px;">
+            <div style="font-family:var(--font-mono); font-size:9.5px; color:#8A7E66;">PREFEITURA DE MANAUS · SEMAD</div>
+            <h2>Certificado de Participação</h2>
+            <div class="cert-name">Mariana Costa</div>
+            <p style="font-size:12px; color:var(--ink-muted); margin-top:6px;">Carga horária: <strong>12h</strong> · Presença mínima: 75%</p>
+            <div style="font-family:var(--font-mono); font-size:9.5px; color:#8A7E66; margin-top:12px;">Código QR: PMM-CERT-8F4A-2026</div>
+          </div>
+          <button class="btn btn-primary btn-block" style="margin-top:12px;">Disparar 389 certificados</button>
+        </section>
+
+        <!-- RELATÓRIOS -->
+        <section data-tab="reports" class="hidden fade-in">
+          <span class="eyebrow">Exportação Dinâmica</span>
+          <h1>Relatórios</h1>
+          <p class="sub" style="margin-bottom:12px;">Excel e PDF incluem somente os módulos ligados.</p>
+          <div class="card" id="reportSheets"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+            <button class="btn">PDF</button>
+            <button class="btn btn-primary">Excel (.xlsx)</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="active" onclick="switchTab('overview')"><span class="ico">📊</span>Resumo</button>
+      <button type="button" onclick="switchTab('participants')"><span class="ico">👥</span>Pessoas</button>
+      <button type="button" onclick="openSheet()"><span class="ico">⚡</span>Módulos</button>
+      <button type="button" onclick="switchTab('reports')"><span class="ico">📄</span>Relat.</button>
+    </nav>
+  </div>
+
+  <!-- Bottom Sheet: Toggle Modules & Switch Event Preset -->
+  <div class="sheet-backdrop hidden" id="sheetBackdrop" onclick="closeSheet(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-family:var(--font-display); font-size:19px;">Módulos deste evento</strong>
+        <button class="icon-pill" onclick="hideSheet()">Fechar</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:11px; font-weight:700; color:var(--ink-soft); display:block; margin-bottom:5px;">SIMULAR FORMATO PRONTO:</label>
+        <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:4px;">
+          <button class="t-btn" onclick="loadPreset('confra')">🎉 Confra</button>
+          <button class="t-btn" onclick="loadPreset('seminario')">🎤 Fórum</button>
+          <button class="t-btn" onclick="loadPreset('cerimonia')">🏛️ Cerimônia</button>
+          <button class="t-btn" onclick="loadPreset('oficina')">📘 Oficina</button>
+        </div>
+      </div>
+      <div id="sheetTogs"></div>
+    </div>
+  </div>
+
+  <script>
+    const MODS = [
+      { id: 'cracha', label: '🪪 Crachás', tab: 'cracha' },
+      { id: 'buffet', label: '🍽️ Buffet & Dietas', tab: 'buffet' },
+      { id: 'convidados', label: '👥 Acompanhantes / VIP', tab: null },
+      { id: 'kits', label: '👕 Kits / Blusas', tab: null },
+      { id: 'programacao', label: '🗓️ Programação', tab: 'programacao' },
+      { id: 'sorteio', label: '🎁 Sorteio 3D', tab: 'sorteio' },
+      { id: 'cerimonial', label: '🏛️ Cerimonial', tab: 'cerimonial' },
+      { id: 'certificados', label: '📜 Certificados', tab: 'certificados' },
+      { id: 'nps', label: '⭐ NPS', tab: null },
+    ];
+
+    const PRESETS = {
+      confra: { title: 'Confraternização SEMAD 2026', short: 'Confraternização SEMAD', color: '#0D6E6E', soft: '#E3F2F2', mods: ['cracha','buffet','convidados','kits','sorteio'] },
+      seminario: { title: 'Fórum de Inovação Digital', short: 'Fórum Inovação', color: '#5B53B8', soft: '#EFEEF9', mods: ['cracha','programacao','certificados','nps'] },
+      cerimonia: { title: 'Posse de Novos Gestores', short: 'Posse Gestores', color: '#B96D1F', soft: '#FBF1E4', mods: ['convidados','buffet','cerimonial'] },
+      oficina: { title: 'Oficina Prática de LGPD', short: 'Oficina LGPD', color: '#177E5B', soft: '#E5F4EE', mods: ['certificados','nps'] },
+    };
+
+    let currentPreset = 'confra';
+    let activeMods = new Set(PRESETS.confra.mods);
+    let currentTab = 'overview';
+
+    function toggleFrame() {
+      document.body.classList.toggle('frame-mobile');
+      const b = document.getElementById('vpToggle');
+      const on = document.body.classList.contains('frame-mobile');
+      b.classList.toggle('active', on);
+      b.textContent = on ? '↔ Cheia' : '📱 390px';
+    }
+
+    function openSheet() { document.getElementById('sheetBackdrop').classList.remove('hidden'); renderSheet(); }
+    function hideSheet() { document.getElementById('sheetBackdrop').classList.add('hidden'); }
+    function closeSheet(e) { if (e.target.id === 'sheetBackdrop') hideSheet(); }
+
+    function loadPreset(key) {
+      currentPreset = key;
+      const p = PRESETS[key];
+      activeMods = new Set(p.mods);
+      document.documentElement.style.setProperty('--ev-color', p.color);
+      document.documentElement.style.setProperty('--ev-soft', p.soft);
+      document.getElementById('headTitle').textContent = p.short;
+      document.getElementById('ovTitle').textContent = p.title;
+      currentTab = 'overview';
+      renderAll();
+      renderSheet();
+    }
+
+    function toggleMod(id) {
+      if (activeMods.has(id)) activeMods.delete(id);
+      else activeMods.add(id);
+      const tabObj = MODS.find(m => m.tab === currentTab);
+      if (tabObj && !activeMods.has(tabObj.id)) currentTab = 'overview';
+      renderAll();
+      renderSheet();
+    }
+
+    function renderSheet() {
+      document.getElementById('sheetTogs').innerHTML = MODS.map(m => `
+        <div class="tog-row ${activeMods.has(m.id) ? 'on' : ''}" onclick="toggleMod('${m.id}')">
+          <span>${m.label}</span>
+          <div class="sw"></div>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('main section[data-tab]').forEach(s => {
+        s.classList.toggle('hidden', s.dataset.tab !== tab);
+      });
+      renderNavs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getNavItems() {
+      const items = [
+        { label: '📊 Resumo', tab: 'overview' },
+        { label: '👥 Pessoas', tab: 'participants' },
+      ];
+      MODS.forEach(m => { if (activeMods.has(m.id) && m.tab) items.push({ label: m.label, tab: m.tab }); });
+      items.push({ label: '📄 Relatórios', tab: 'reports' });
+      return items;
+    }
+
+    function renderNavs() {
+      const items = getNavItems();
+      document.getElementById('headMods').textContent = `${activeMods.size + 2} módulos ativos`;
+      document.getElementById('tabStrip').innerHTML = items.map(i => `
+        <button class="t-btn ${currentTab === i.tab ? 'active' : ''}" onclick="switchTab('${i.tab}')">${i.label}</button>
+      `).join('');
+      document.getElementById('desktopSidebar').innerHTML = items.map(i => `
+        <button class="sb-item ${currentTab === i.tab ? 'active' : ''}" onclick="switchTab('${i.tab}')">${i.label}</button>
+      `).join('');
+    }
+
+    function renderOverview() {
+      const kpis = [
+        { lbl: 'Inscritos', val: '386', hint: '85% vagas', cls: '' },
+        { lbl: 'Check-ins', val: '312', hint: '80,8%', cls: '' },
+      ];
+      kpis.push(activeMods.has('buffet')
+        ? { lbl: 'Dietas/Alerg.', val: '34', hint: '5 severas', cls: 'warn' }
+        : { lbl: 'Presença', val: '81%', hint: 'no alvo', cls: '' });
+      kpis.push(activeMods.has('sorteio')
+        ? { lbl: 'Brindes', val: '42', hint: '3D pronto', cls: '' }
+        : activeMods.has('certificados')
+          ? { lbl: 'Certif. aptos', val: '289', hint: '≥ 75%', cls: '' }
+          : { lbl: 'NPS', val: '84', hint: 'excelente', cls: '' });
+
+      document.getElementById('ovKpis').innerHTML = kpis.map(k => `
+        <div class="card kpi" style="margin-top:0;"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="hint ${k.cls}">${k.hint}</div></div>
+      `).join('');
+
+      const checks = [
+        { ok: true, txt: 'Inscrição + LGPD ativos' },
+        { ok: true, txt: 'QR de check-in pronto' },
+      ];
+      if (activeMods.has('buffet')) checks.push({ ok: true, txt: 'Mapa de alergias gerado' });
+      if (activeMods.has('cracha')) checks.push({ ok: false, txt: '18 crachás na fila' });
+      if (activeMods.has('sorteio')) checks.push({ ok: true, txt: '42 brindes prontos no palco' });
+      if (activeMods.has('certificados')) checks.push({ ok: false, txt: 'Assinatura PDF pendente' });
+
+      document.getElementById('ovChecklist').innerHTML = checks.map(c => `
+        <div class="row-item"><div style="display:flex; align-items:center; gap:9px;"><span class="dot ${c.ok ? 'ok' : 'pend'}">${c.ok ? '✓' : '!'}</span><span>${c.txt}</span></div></div>
+      `).join('');
+
+      document.querySelectorAll('[data-req]').forEach(el => {
+        el.classList.toggle('hidden', !activeMods.has(el.dataset.req));
+      });
+    }
+
+    function renderParticipants() {
+      const data = [
+        { name: 'Mariana Costa', sub: 'Servidora · DSTI', ok: true, kit: 'Blusa M', diet: 'Alergia camarão', acomp: 'Acomp: Carlos E.' },
+        { name: 'Rafael Mendonça', sub: 'VIP · Secretário', ok: true, kit: 'Blusa G', diet: null, acomp: null },
+        { name: 'Fernanda Nogueira', sub: 'Palestrante', ok: false, kit: 'Blusa P', diet: 'Sem glúten', acomp: null },
+      ];
+      document.getElementById('partCards').innerHTML = data.map(p => {
+        const tags = [];
+        if (activeMods.has('kits') && p.kit) tags.push(`<span class="pill p-info">👕 ${p.kit}</span>`);
+        if (activeMods.has('buffet') && p.diet) tags.push(`<span class="pill p-warn">🍽️ ${p.diet}</span>`);
+        if (activeMods.has('convidados') && p.acomp) tags.push(`<span class="pill p-vip">👥 ${p.acomp}</span>`);
+        return `
+          <div class="person-card">
+            <div class="pc-top">
+              <div><strong>${p.name}</strong><span>${p.sub}</span></div>
+              <span class="pill ${p.ok ? 'p-ok' : 'p-info'}">${p.ok ? 'Check-in OK' : 'Pendente'}</span>
+            </div>
+            ${tags.length ? `<div class="pc-tags">${tags.join('')}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderReports() {
+      const items = ['Resumo Geral & KPIs', 'Lista de Presença / Check-ins'];
+      if (activeMods.has('buffet')) items.push('Mapa de Buffet & Alergias');
+      if (activeMods.has('kits')) items.push('Grade de Blusas / Kits');
+      if (activeMods.has('convidados')) items.push('Convidados VIP & Acompanhantes');
+      if (activeMods.has('cracha')) items.push('Emissão de Crachás');
+      if (activeMods.has('programacao')) items.push('Frequência por Sala');
+      if (activeMods.has('sorteio')) items.push('Sorteados & Hashes');
+      if (activeMods.has('certificados')) items.push('Certificados & Códigos QR');
+      if (activeMods.has('nps')) items.push('Pesquisa NPS');
+      document.getElementById('reportSheets').innerHTML = items.map(t => `
+        <div class="row-item"><div style="display:flex; align-items:center; gap:9px;"><span class="dot ok">✓</span><span>Aba · ${t}</span></div></div>
+      `).join('');
+    }
+
+    function setBadge(cat, btn) {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const m = {
+        servidor: { bg: 'linear-gradient(145deg,#0D6E6E,#0F2933)', cat: 'SERVIDOR', init: 'MC', name: 'Mariana Costa', role: 'SEMAD · TI' },
+        vip: { bg: 'linear-gradient(145deg,#B96D1F,#522B07)', cat: 'AUTORIDADE / VIP', init: 'RM', name: 'Rafael Mendonça', role: 'Secretário' },
+        palestrante: { bg: 'linear-gradient(145deg,#5B53B8,#241F59)', cat: 'PALESTRANTE', init: 'FN', name: 'Fernanda Nogueira', role: 'Keynote' },
+        staff: { bg: 'linear-gradient(145deg,#1F333B,#0A1519)', cat: 'STAFF', init: 'AS', name: 'Amanda Souza', role: 'Apoio' },
+      }[cat];
+      document.getElementById('bpHead').style.background = m.bg;
+      document.getElementById('bpCat').textContent = m.cat;
+      document.getElementById('bpInit').textContent = m.init;
+      document.getElementById('bpName').textContent = m.name;
+      document.getElementById('bpRole').textContent = m.role;
+    }
+
+    function renderAll() {
+      renderNavs(); renderOverview(); renderParticipants(); renderReports();
+      renderLuckyPreview(); renderLuckyQueue();
+      switchTab(currentTab);
+    }
+
+    // Número da Sorte & Impressora Bluetooth (mock interativo)
+    let btState = 'off'; // off | pairing | on
+    let luckySeq = 412;
+    let luckyMedia = 'ticket';
+    const luckyQueueData = [
+      { name: 'Mariana Costa', setor: 'DSTI', code: 'S-0412', printed: false },
+      { name: 'Rafael Mendonça', setor: 'Gabinete', code: 'S-0413', printed: false },
+      { name: 'João Pedro Alves', setor: 'RH', code: 'S-0411', printed: true },
+    ];
+
+    function showLuckyToast(msg) {
+      const el = document.getElementById('luckyToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__ltTimer);
+      window.__ltTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function toggleBluetooth() {
+      const dot = document.getElementById('btDot');
+      const title = document.getElementById('btTitle');
+      const sub = document.getElementById('btSub');
+      const btn = document.getElementById('btBtn');
+      if (btState === 'on') {
+        btState = 'off';
+        dot.className = 'bt-dot';
+        title.textContent = 'Impressora desconectada';
+        sub.textContent = 'Web Bluetooth (ESC/POS) · 58mm ou Pulseira';
+        btn.textContent = '🔵 Conectar BT';
+        btn.classList.remove('active');
+        return;
+      }
+      btState = 'pairing';
+      dot.className = 'bt-dot wait';
+      title.textContent = 'Pareando Bluetooth...';
+      sub.textContent = 'Procurando impressora térmica próxima';
+      btn.textContent = 'Aguarde...';
+      setTimeout(() => {
+        btState = 'on';
+        dot.className = 'bt-dot on';
+        title.textContent = 'PT-210 Térmica · Conectada';
+        sub.textContent = 'Bluetooth OK · Bateria 84% · Papel pronto';
+        btn.textContent = '✓ Desconectar';
+        btn.classList.add('active');
+        showLuckyToast('Impressora Bluetooth conectada (modo simulação).');
+      }, 650);
+    }
+
+    function setMedia(m) {
+      luckyMedia = m;
+      document.getElementById('mbTicket').classList.toggle('active', m === 'ticket');
+      document.getElementById('mbBand').classList.toggle('active', m === 'band');
+      document.getElementById('pvTicket').classList.toggle('hidden', m !== 'ticket');
+      document.getElementById('pvBand').classList.toggle('hidden', m !== 'band');
+    }
+
+    function formatLuckyCode(num) {
+      const prefix = (document.getElementById('luckyPrefix')?.value || '').trim();
+      return prefix + String(num).padStart(4, '0');
+    }
+
+    function renderLuckyPreview() {
+      const mode = document.getElementById('luckyMode')?.value || 'seq';
+      const num = mode === 'rand' ? ((luckySeq * 733) % 9000) + 1000 : luckySeq;
+      const code = formatLuckyCode(num);
+      const tk = document.getElementById('tkNum');
+      const wb = document.getElementById('wbNum');
+      if (tk) tk.textContent = code;
+      if (wb) wb.textContent = code;
+    }
+
+    function generateNextLucky() {
+      luckySeq += 1;
+      const code = formatLuckyCode(
+        document.getElementById('luckyMode').value === 'rand' ? ((luckySeq * 733) % 9000) + 1000 : luckySeq
+      );
+      luckyQueueData.unshift({ name: 'Novo Participante', setor: 'Check-in QR', code, printed: false });
+      renderLuckyPreview();
+      renderLuckyQueue();
+      showLuckyToast(`Número da sorte ${code} gerado e adicionado à fila.`);
+    }
+
+    function printCurrentLucky() {
+      if (btState !== 'on') {
+        showLuckyToast('Conecte a impressora Bluetooth primeiro para imprimir.');
+        return;
+      }
+      const code = document.getElementById('tkNum').textContent;
+      const mediaTxt = luckyMedia === 'band' ? 'Pulseira' : 'Ticket 58mm';
+      const item = luckyQueueData.find(q => q.code === code);
+      if (item) item.printed = true;
+      renderLuckyQueue();
+      showLuckyToast(`Enviado via Bluetooth: ${mediaTxt} · ${code} ✓`);
+    }
+
+    function reprintRow(idx) {
+      if (btState !== 'on') {
+        showLuckyToast('Conecte a impressora Bluetooth para imprimir.');
+        return;
+      }
+      luckyQueueData[idx].printed = true;
+      renderLuckyQueue();
+      showLuckyToast(`Reimpresso: ${luckyQueueData[idx].code} (${luckyMedia === 'band' ? 'Pulseira' : 'Ticket'}) ✓`);
+    }
+
+    function renderLuckyQueue() {
+      const el = document.getElementById('luckyQueue');
+      if (!el) return;
+      const pend = luckyQueueData.filter(q => !q.printed).length;
+      const st = document.getElementById('luckyStats');
+      if (st) st.textContent = `${310 + luckyQueueData.length} gerados · ${pend} fila`;
+      el.innerHTML = luckyQueueData.map((q, idx) => `
+        <div class="row-item">
+          <div>
+            <strong>${q.code} · ${q.name}</strong>
+            <div style="font-size:11px; color:var(--ink-muted);">${q.setor}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="pill ${q.printed ? 'p-ok' : 'p-vip'}">${q.printed ? 'Impresso' : 'Fila'}</span>
+            <button type="button" class="icon-pill" onclick="reprintRow(${idx})">${q.printed ? 'Reimp.' : 'Imprimir'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

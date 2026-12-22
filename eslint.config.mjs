@@ -1,0 +1,131 @@
+import tseslint from "typescript-eslint";
+
+/**
+ * Arquivos legados (< 800 linhas) com funções pré-existentes > 50 linhas ou aninhamento > 4.
+ * Mantém `max-lines: 800` estritamente ativo em todos eles.
+ */
+export const LEGACY_FUNCTION_LIMIT_EXCEPTIONS = [
+  "client/src/components/CampaignBackdrop.tsx",
+  "client/src/components/ConfettiCanvas.tsx",
+  "client/src/components/CorporateStage.tsx",
+  "client/src/components/FileUpload.tsx",
+  "client/src/components/Header.tsx",
+  "client/src/components/HeaderFairyLights3D.tsx",
+  "client/src/components/HubLayout.tsx",
+  "client/src/components/LotteryAnimation.tsx",
+  "client/src/components/ParticipantList.tsx",
+  "client/src/components/PmmLogo3D.tsx",
+  "client/src/components/QrCheckinOverlay.tsx",
+  "client/src/components/ReportView.tsx",
+  "client/src/components/WheelStage3D.tsx",
+  "client/src/components/WinnersList.tsx",
+  "client/src/components/auth/MasterAuthGate.tsx",
+  "client/src/components/auth/PinUnlockDialog.tsx",
+  "client/src/components/photobooth/AvatarResultQrModal.tsx",
+  "client/src/components/photobooth/PhotoboothEventHeader.tsx",
+  "client/src/components/photobooth/PhotoboothOptionsModal.tsx",
+  "client/src/components/photobooth/PhotoboothSessionMural.tsx",
+  "client/src/components/photobooth/PhotoboothTipsStrip.tsx",
+  "client/src/components/photobooth/PhotoboothTotemView.tsx",
+  "client/src/components/settings/AccountSwitcherBar.tsx",
+  "client/src/components/settings/ElevenLabsOAuthPanel.tsx",
+  "client/src/components/settings/ElevenLabsSettingsCard.tsx",
+  "client/src/components/settings/ElevenLabsSubscriptionBanner.tsx",
+  "client/src/components/settings/ElevenLabsVoiceCloneModal.tsx",
+  "client/src/components/settings/ElevenLabsVoiceList.tsx",
+  "client/src/components/settings/ElevenLabsVoiceSettingsPanel.tsx",
+  "client/src/components/settings/PhotoboothSettingsCard.tsx",
+  "client/src/components/settings/TripoSettingsCard.tsx",
+  "client/src/components/voice/VoicePickerSelect.tsx",
+  "client/src/contexts/AuthContext.tsx",
+  "client/src/hooks/use-campaign-socket.ts",
+  "client/src/hooks/use-speech-announcement.ts",
+  "client/src/hooks/useElevenLabsVoices.ts",
+  "client/src/hooks/usePhotoboothVision.ts",
+  "client/src/lib/avatarRetarget.ts",
+  "client/src/lib/botelinhoAnimations.ts",
+  "client/src/lib/speechService.ts",
+  "client/src/pages/CampaignHub.tsx",
+  "client/src/pages/OperatorConsole.tsx",
+  "client/src/pages/PhotoboothDownloadPage.tsx",
+  "client/src/pages/PhotoboothPage.tsx",
+  "client/src/pages/SettingsPage.tsx",
+  "server/avatar/avatarJobManager.ts",
+  "server/avatar/avatarStylizer.ts",
+  "server/avatar/glbInspect.ts",
+  "server/avatar/tripoClient.ts",
+  "server/elevenlabsClient.ts",
+  "server/elevenlabsTts.ts",
+  "server/httpsCert.ts",
+  "server/photobooth/networkUrl.ts",
+  "server/photobooth/photoboothStylizer.ts",
+  "server/realtime/wsHub.ts",
+  "server/routes.ts",
+  "server/routes/auth.ts",
+  "server/routes/avatars.ts",
+  "server/routes/checkin.ts",
+  "server/routes/elevenlabsAuth.ts",
+  "server/routes/elevenlabsVoices.ts",
+  "server/routes/photobooth.ts",
+  "server/routes/settings.ts",
+  "server/routes/settingsAccounts.ts",
+  "server/storage/settingsStore.ts",
+];
+
+export default [
+  {
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "data/**",
+      "blender_work/**",
+      "attached_assets/**",
+      "client/public/**",
+      "eslint.config.mjs",
+    ],
+  },
+  {
+    files: [
+      "server/**/*.{ts,js,mjs}",
+      "client/src/**/*.{ts,tsx}",
+      "shared/**/*.ts",
+      "script/**/*.{ts,js,mjs}",
+    ],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: {
+        ecmaVersion: "latest",
+        sourceType: "module",
+        ecmaFeatures: { jsx: true },
+      },
+    },
+    rules: {
+      "max-lines": ["error", { max: 800 }],
+      "max-lines-per-function": [
+        "error",
+        { max: 50, skipBlankLines: true, skipComments: true },
+      ],
+      "max-depth": ["error", { max: 4 }],
+    },
+  },
+  {
+    files: ["**/*.test.ts"],
+    rules: {
+      "max-lines-per-function": "off",
+    },
+  },
+  {
+    files: ["client/src/components/ui/**"],
+    rules: {
+      "max-lines-per-function": "off",
+      "max-depth": "off",
+    },
+  },
+  {
+    files: LEGACY_FUNCTION_LIMIT_EXCEPTIONS,
+    rules: {
+      "max-lines-per-function": "off",
+      "max-depth": "off",
+    },
+  },
+];

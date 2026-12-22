@@ -1,0 +1,126 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'producao'
+    - when: never
+
+stages:
+  - build
+  - deploy-prd
+
+default:
+  tags:
+    - docker
+    - pmm
+
+variables:
+  DOCKER_BUILDKIT: '1'
+  REGISTRY_URL: 'registry-gitlab-semad.manaus.am.gov.br'
+  REGISTRY_IMAGE: 'registry-gitlab-semad.manaus.am.gov.br/sistemaspmm/node/sorteio-pmm'
+  SSH_USER: 'deploy'
+  DEPLOY_DIR: '/opt/pmm/node/sorteio-pmm'
+  DATA_DIR: '/opt/pmm/data/sorteio-pmm'
+
+build-prd:
+  stage: build
+  image: docker:27-cli
+  variables:
+    IMAGE_TAG: 'producao'
+  before_script:
+    - REG_USR="${CI_REGISTRY_USER:-gitlab-ci-token}"
+    - REG_PWD="${CI_REGISTRY_PASSWORD:-$CI_JOB_TOKEN}"
+    - printf '%s\n' "$REG_PWD" | docker login -u "$REG_USR" --password-stdin "$REGISTRY_URL"
+  script:
+    - docker pull "$REGISTRY_IMAGE:$IMAGE_TAG" || true
+    - >
+      docker build
+      --file Dockerfile
+      --cache-from "$REGISTRY_IMAGE:$IMAGE_TAG"
+      --build-arg BUILDKIT_INLINE_CACHE=1
+      --build-arg VITE_BASE_PATH=/sorteio-pmm/
+      --tag "$REGISTRY_IMAGE:$IMAGE_TAG"
+      --tag "$REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+      .
+    - docker push "$REGISTRY_IMAGE:$IMAGE_TAG"
+    - docker push "$REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'producao'
+
+deploy-prd:
+  stage: deploy-prd
+  image: alpine:3.21
+  needs:
+    - build-prd
+  resource_group: sorteio-pmm-prd
+  environment:
+    name: production
+    url: https://sistemaspmm.manaus.am.gov.br/sorteio-pmm/
+  variables:
+    DEPLOY_HOST: '172.17.131.8'
+    COMPOSE_FILE: 'docker-compose.prd.yml'
+    SECRET_FILE: '/opt/pmm/secrets/node/sorteio-pmm.env'
+    SMOKE_URL: 'https://sistemaspmm-prd.manaus.am.gov.br/sorteio-pmm/api/network/info'
+    CURL_EXTRA_ARGS: '--resolve sistemaspmm-prd.manaus.am.gov.br:443:172.17.131.8'
+  before_script:
+    - command -v ssh >/dev/null 2>&1 || apk add --no-cache openssh-client
+    - command -v curl >/dev/null 2>&1 || apk add --no-cache curl
+    - eval $(ssh-agent -s)
+    - |
+      if [ -f "$SSH_PRIVATE_KEY" ]; then
+        tr -d '\r' < "$SSH_PRIVATE_KEY" | ssh-add -
+      else
+        printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+      fi
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+  script:
+    - REG_USR="${CI_REGISTRY_USER:-gitlab-ci-token}"
+    - REG_PWD="${CI_REGISTRY_PASSWORD:-$CI_JOB_TOKEN}"
+    - scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "docker/${COMPOSE_FILE}" "${SSH_USER}@${DEPLOY_HOST}:/tmp/${COMPOSE_FILE}.${CI_JOB_ID}"
+    - |
+      ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "${SSH_USER}@${DEPLOY_HOST}" "
+        set -e
+        TMP_COMPOSE='/tmp/${COMPOSE_FILE}.${CI_JOB_ID}'
+        chmod 644 \"\$TMP_COMPOSE\"
+        mkdir -p '${DEPLOY_DIR}' '${DATA_DIR}' 2>/dev/null || sudo -u deploy mkdir -p '${DEPLOY_DIR}' '${DATA_DIR}'
+        if mv -f \"\$TMP_COMPOSE\" '${DEPLOY_DIR}/${COMPOSE_FILE}' 2>/dev/null; then
+          chmod 644 '${DEPLOY_DIR}/${COMPOSE_FILE}' 2>/dev/null || true
+        else
+          sudo -u deploy cp -f \"\$TMP_COMPOSE\" '${DEPLOY_DIR}/${COMPOSE_FILE}'
+          sudo -u deploy chmod 644 '${DEPLOY_DIR}/${COMPOSE_FILE}' 2>/dev/null || true
+          rm -f \"\$TMP_COMPOSE\"
+        fi
+        if docker info >/dev/null 2>&1 && [ -r '${SECRET_FILE}' ]; then
+          DOCKER_CMD='docker'
+        elif sudo -n -u deploy docker info >/dev/null 2>&1; then
+          DOCKER_CMD='sudo -u deploy docker'
+        elif sudo -n docker info >/dev/null 2>&1; then
+          DOCKER_CMD='sudo docker'
+        else
+          DOCKER_CMD='docker'
+        fi
+        cd '${DEPLOY_DIR}' 2>/dev/null || cd /tmp
+        printf '%s\n' '${REG_PWD}' | eval \"\$DOCKER_CMD login -u '${REG_USR}' --password-stdin '${REGISTRY_URL}'\"
+        eval \"\$DOCKER_CMD compose --project-directory '${DEPLOY_DIR}' -f '${DEPLOY_DIR}/${COMPOSE_FILE}' pull\"
+        eval \"\$DOCKER_CMD compose --project-directory '${DEPLOY_DIR}' -f '${DEPLOY_DIR}/${COMPOSE_FILE}' up -d --remove-orphans\"
+        eval \"\$DOCKER_CMD image prune -f\" >/dev/null 2>&1 || true
+      "
+    - |
+      SMOKE_OK=0
+      for i in $(seq 1 12); do
+        HTTP_CODE=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 5 ${CURL_EXTRA_ARGS} "${SMOKE_URL}" || true)
+        HTTP_CODE=${HTTP_CODE:-000}
+        echo "Smoke test tentativa ${i}/12 (${SMOKE_URL}) -> HTTP ${HTTP_CODE}"
+        case "${HTTP_CODE}" in
+          200|301|302)
+            SMOKE_OK=1
+            break
+            ;;
+        esac
+        sleep 3
+      done
+      if [ "${SMOKE_OK}" -ne 1 ]; then
+        echo "Erro: Smoke test falhou apos 12 tentativas em ${SMOKE_URL}" >&2
+        exit 1
+      fi
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'producao'
+      when: manual

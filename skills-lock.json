@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "text-to-speech": {
+      "commit": "19f67eb4da5a6f66466f2f57baf01909d137241f",
+      "computedHash": "fec523d1f12af3c06c94783129f2d556fafc9309ee3f13578170f7ef33c5f97e",
+      "skillPath": "text-to-speech/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

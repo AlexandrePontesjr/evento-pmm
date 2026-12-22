@@ -1,0 +1,39 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+    ports:
+      - "0.0.0.0:${PORT:-5000}:5000"
+      - "0.0.0.0:${HTTPS_PORT:-5443}:5443"
+      - "127.0.0.1:8484:8484"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - HTTPS_ENABLED=${HTTPS_ENABLED:-true}
+      - HTTPS_PORT=${HTTPS_PORT:-5443}
+      - TLS_EXTRA_SANS=${TLS_EXTRA_SANS:-}
+      - ELEVENLABS_CLI_CONFIG_DIR=/app/data/elevenlabs-cli
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
+      - HOST_LAN_IP=${HOST_LAN_IP:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - PHOTOBOOTH_MODEL=${PHOTOBOOTH_MODEL:-}
+      - HTTP_PROXY
+      - HTTPS_PROXY
+      - NO_PROXY
+      - http_proxy
+      - https_proxy
+      - no_proxy
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

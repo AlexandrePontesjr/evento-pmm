@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mock 01 — Central & Criação (Mobile-First) | PMM Eventos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       MOBILE-FIRST BASE (360px+)
+       ============================================================ */
+    :root {
+      --bg: #F4F3EE;
+      --bg-subtle: #EAE8E0;
+      --surface: #FFFFFF;
+      --ink: #0F2933;
+      --ink-muted: #4E636C;
+      --ink-soft: #71858E;
+      --border: #DFDDD3;
+      --border-strong: #C6C2B5;
+      --primary: #0D6E6E;
+      --primary-hover: #095454;
+      --primary-soft: #E3F2F2;
+      --emerald: #177E5B;
+      --emerald-soft: #E5F4EE;
+      --amber: #C9761F;
+      --amber-soft: #FBF1E4;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --tap: 44px;
+      --shadow-sm: 0 1px 3px rgba(15,41,51,.06);
+      --shadow-md: 0 10px 26px -10px rgba(15,41,51,.14);
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Optional desktop mobile-frame preview mode */
+    body.frame-mobile { background: #1B2D35; padding: 18px 0; }
+    body.frame-mobile .app-frame {
+      width: 390px;
+      max-width: 100%;
+      margin: 0 auto;
+      min-height: 820px;
+      border-radius: 36px;
+      overflow: hidden;
+      border: 8px solid #0B191F;
+      box-shadow: 0 32px 70px rgba(0,0,0,.45);
+      background: var(--bg);
+      position: relative;
+    }
+    body.frame-mobile .bottom-nav,
+    body.frame-mobile .fab { position: sticky; }
+
+    .app-frame {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Top Header — compact for thumb ergonomics */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; min-width: 0; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0D6E6E, #0F2933);
+      color: #fff; display: grid; place-items: center;
+      font-family: var(--font-display); font-weight: 700; font-size: 16px;
+    }
+    .brand-text strong { display: block; font-size: 14px; font-weight: 800; line-height: 1.1; }
+    .brand-text span { display: block; font-size: 10.5px; color: var(--ink-soft); font-weight: 600; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .viewport-btn {
+      display: none; /* visible only on desktop */
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--ink); border-radius: 9px; padding: 6px 10px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .viewport-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* Scrollable mock switcher (visible on ALL screens including mobile) */
+    .mock-strip {
+      display: flex; gap: 6px; padding: 0 14px 10px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .mock-strip::-webkit-scrollbar { display: none; }
+    .mock-strip a {
+      flex-shrink: 0; text-decoration: none;
+      font-size: 11.5px; font-weight: 700; color: var(--ink-muted);
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+    }
+    .mock-strip a.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* Main Content — safe spacing for sticky bottom nav */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: var(--primary); background: var(--primary-soft);
+      padding: 4px 9px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: 26px; font-weight: 600; line-height: 1.12; letter-spacing: -0.02em;
+    }
+    .lead { font-size: 13px; color: var(--ink-muted); margin-top: 6px; line-height: 1.45; }
+
+    /* KPI horizontal scroll on mobile -> 4 cols on desktop */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+    .kpi-val { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.1; margin: 2px 0; }
+    .kpi-meta { font-size: 10.5px; font-weight: 700; color: var(--emerald); }
+
+    /* Search & filter pills */
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0 13px; height: var(--tap);
+      margin-bottom: 10px;
+    }
+    .search-box input {
+      border: 0; outline: 0; background: transparent; width: 100%;
+      font-family: var(--font-sans); font-size: 14px; color: var(--ink);
+    }
+    .pill-row {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; height: 34px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink-muted);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* Event Cards — single column mobile */
+    .events-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .event-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column;
+    }
+    .event-banner {
+      padding: 14px 16px; color: #fff; position: relative; overflow: hidden;
+    }
+    .event-banner::after {
+      content: ""; position: absolute; right: -26px; top: -26px;
+      width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.12);
+    }
+    .eb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 1; margin-bottom: 8px; }
+    .status-badge {
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+      padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.22);
+    }
+    .ev-type { font-size: 10.5px; font-weight: 700; opacity: .92; }
+    .ev-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.15; position: relative; z-index: 1; }
+
+    .ev-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .ev-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+
+    .mod-label { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); margin-bottom: 6px; }
+    .mod-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
+      background: var(--primary-soft); color: var(--primary); border: 1px solid #C0E0E0;
+    }
+    .chip.off { background: transparent; color: var(--ink-soft); border: 1px dashed var(--border-strong); text-decoration: line-through; opacity: .65; }
+
+    .ev-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+      text-align: center;
+    }
+    .ev-stats strong { display: block; font-family: var(--font-mono); font-size: 15px; }
+    .ev-stats span { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
+
+    .ev-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
+    .btn {
+      min-height: var(--tap); border-radius: 12px; padding: 0 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      cursor: pointer; text-decoration: none; transition: transform .12s ease;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* ============================================================
+       WIZARD (MOBILE-FIRST STEPPER)
+       ============================================================ */
+    .wizard-progress {
+      display: flex; align-items: center; gap: 6px; margin: 14px 0 16px;
+    }
+    .wp-seg { flex: 1; height: 6px; border-radius: 99px; background: var(--border); transition: background .2s; }
+    .wp-seg.done { background: var(--emerald); }
+    .wp-seg.active { background: var(--primary); }
+    .wp-caption { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft); font-weight: 600; margin-bottom: 12px; }
+
+    .wizard-shell { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; box-shadow: var(--shadow-sm);
+    }
+
+    /* Horizontal swipe presets on mobile */
+    .preset-scroll {
+      display: flex; gap: 9px; overflow-x: auto; padding-bottom: 6px; margin: 8px -4px 4px; padding-left: 4px; padding-right: 4px;
+      scrollbar-width: none; scroll-snap-type: x mandatory;
+    }
+    .preset-scroll::-webkit-scrollbar { display: none; }
+    .preset-card {
+      flex: 0 0 138px; scroll-snap-align: start;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 11px;
+      background: var(--bg); text-align: left; cursor: pointer;
+    }
+    .preset-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .preset-card .ico { font-size: 20px; display: block; margin-bottom: 5px; }
+    .preset-card strong { display: block; font-size: 12px; font-weight: 800; color: var(--ink); }
+    .preset-card span { display: block; font-size: 10px; color: var(--ink-muted); margin-top: 2px; line-height: 1.3; }
+
+    .form-stack { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; height: var(--tap); padding: 0 13px;
+      border-radius: 12px; border: 1px solid var(--border-strong);
+      background: var(--surface); font-family: var(--font-sans); font-size: 14px; color: var(--ink);
+    }
+    .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .swatch { width: 34px; height: 34px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
+    .swatch.active { border-color: var(--ink); transform: scale(1.08); }
+
+    /* Module toggle cards — big touchable rows */
+    .mod-group-title {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft);
+      margin: 16px 0 8px;
+    }
+    .mod-group-title:first-child { margin-top: 0; }
+    .mod-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .mod-item {
+      border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 12px; background: var(--surface); cursor: pointer;
+    }
+    .mod-item.on { border-color: var(--primary); background: #F4FBFB; }
+    .mod-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .mod-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mod-ico {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      background: var(--bg); display: grid; place-items: center; font-size: 18px;
+    }
+    .mod-item.on .mod-ico { background: var(--primary-soft); }
+    .mod-left strong { display: block; font-size: 13px; font-weight: 800; }
+    .mod-left p { font-size: 11px; color: var(--ink-muted); line-height: 1.3; }
+    .switch {
+      width: 44px; height: 26px; border-radius: 99px; background: #CECAC0;
+      position: relative; flex-shrink: 0; transition: background .2s;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s;
+    }
+    .mod-item.on .switch { background: var(--primary); }
+    .mod-item.on .switch::after { transform: translateX(18px); }
+    .mod-sub {
+      margin-top: 10px; padding-top: 9px; border-top: 1px dashed #C7DFDF;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; font-weight: 700; color: var(--primary);
+    }
+    .mod-sub select {
+      height: 36px; border-radius: 9px; border: 1px solid #B1D4D4;
+      background: #fff; padding: 0 8px; font-family: var(--font-sans); font-size: 12px; font-weight: 700; color: var(--ink);
+    }
+
+    /* Sticky Preview Drawer Summary */
+    .preview-box {
+      background: var(--ink); color: #fff; border-radius: 18px; padding: 16px;
+    }
+    .pv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pv-top h3 { font-family: var(--font-display); font-size: 17px; }
+    .pv-pill {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      background: rgba(255,255,255,.16); padding: 4px 9px; border-radius: 999px;
+    }
+    .pv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+    .pv-chips span {
+      font-size: 11px; font-weight: 600; background: rgba(255,255,255,.1);
+      padding: 4px 9px; border-radius: 8px;
+    }
+
+    .wizard-bar {
+      display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px;
+      margin-top: 6px;
+    }
+
+    .summary-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 12.5px;
+    }
+    .summary-item:last-child { border-bottom: 0; }
+    .tag-on { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald); flex-shrink: 0; }
+
+    /* Bottom Navigation Bar (thumb-zone mobile) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: rgba(255,255,255,.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav button, .bottom-nav a {
+      border: 0; background: transparent; cursor: pointer; text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; color: var(--ink-soft);
+      padding: 4px 2px; min-height: 44px; justify-content: center;
+    }
+    .bottom-nav .active { color: var(--primary); }
+    .bottom-nav .ico { font-size: 18px; line-height: 1; }
+    .bottom-nav .cta-plus {
+      background: var(--primary); color: #fff; border-radius: 12px; margin: 0 4px;
+    }
+
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn .22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============================================================
+       TABLET ENHANCEMENTS (768px+)
+       ============================================================ */
+    @media (min-width: 768px) {
+      .main { padding: 24px 24px 100px; }
+      h1 { font-size: 32px; }
+      .kpi-strip { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .events-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+      .form-stack { grid-template-columns: repeat(2, 1fr); }
+      .field.full { grid-column: 1 / -1; }
+      .mod-list { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .preset-scroll { display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; }
+      .preset-card { flex: initial; }
+      .viewport-btn { display: inline-flex; align-items: center; gap: 5px; }
+    }
+
+    /* ============================================================
+       DESKTOP ENHANCEMENTS (1080px+)
+       ============================================================ */
+    @media (min-width: 1080px) {
+      body:not(.frame-mobile) .bottom-nav { display: none; }
+      body:not(.frame-mobile) .main { padding-bottom: 56px; }
+      body:not(.frame-mobile) .wizard-shell {
+        display: grid; grid-template-columns: 1fr 340px; align-items: start; gap: 22px;
+      }
+      body:not(.frame-mobile) .preview-box { position: sticky; top: 118px; }
+    }
+
+    /* Ensure frame-mobile ALWAYS stays mobile-layout even on desktop */
+    body.frame-mobile .viewport-btn { display: inline-flex; }
+    body.frame-mobile .main { padding: 16px 14px 24px; }
+    body.frame-mobile h1 { font-size: 25px; }
+    body.frame-mobile .kpi-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    body.frame-mobile .events-grid { grid-template-columns: 1fr; }
+    body.frame-mobile .form-stack { grid-template-columns: 1fr; }
+    body.frame-mobile .mod-list { grid-template-columns: 1fr; }
+    body.frame-mobile .preset-scroll { display: flex; overflow-x: auto; }
+    body.frame-mobile .preset-card { flex: 0 0 138px; }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Sticky Top Header -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <a href="01-central-criacao-evento.html" class="brand">
+          <div class="brand-mark">P</div>
+          <div class="brand-text">
+            <strong>PMM Eventos</strong>
+            <span>Mobile-First · SEMAD</span>
+          </div>
+        </a>
+        <div class="header-actions">
+          <button type="button" class="viewport-btn" id="vpToggle" onclick="toggleFrame()">📱 Testar 390px</button>
+        </div>
+      </div>
+      <nav class="mock-strip" aria-label="Alternar telas do mock">
+        <a href="01-central-criacao-evento.html" class="active">01 · Central & Criação</a>
+        <a href="02-painel-evento-modular.html">02 · Painel do Evento</a>
+        <a href="03-portal-participante-cracha.html">03 · Portal & Crachá</a>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- HUB VIEW -->
+      <section id="viewHub" class="fade-in">
+        <span class="eyebrow">Mock 01 · Hub Mobile-First</span>
+        <h1>Eventos únicos em poucos toques.</h1>
+        <p class="lead">Cada evento liga só o que precisa: buffet, convidados, crachá, sorteio, programação, certificado ou protocolo.</p>
+
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Eventos ativos</div>
+            <div class="kpi-val">4</div>
+            <div class="kpi-meta">4 formatos únicos</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Inscritos</div>
+            <div class="kpi-val">1.284</div>
+            <div class="kpi-meta">+186 na semana</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Módulos</div>
+            <div class="kpi-val">14</div>
+            <div class="kpi-meta">Liga / desliga</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Check-ins</div>
+            <div class="kpi-val">842</div>
+            <div class="kpi-meta">QR Code rápido</div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span>⌕</span>
+          <input type="search" placeholder="Buscar evento ou módulo..." oninput="filterCards(this.value)" />
+        </div>
+
+        <div class="pill-row">
+          <button class="pill active">Todos (4)</button>
+          <button class="pill">Ao vivo (1)</button>
+          <button class="pill">Abertos (2)</button>
+          <button class="pill">Rascunho (1)</button>
+        </div>
+
+        <div class="events-grid" id="eventsGrid">
+          <article class="event-card" data-search="confraternizacao semad sorteio buffet acompanhantes blusa cracha">
+            <div class="event-banner" style="background:linear-gradient(130deg,#0D6E6E,#144652);">
+              <div class="eb-top">
+                <span class="status-badge">● Inscrições abertas</span>
+                <span class="ev-type">Confraternização</span>
+              </div>
+              <div class="ev-title">Confraternização SEMAD 2026</div>
+            </div>
+            <div class="ev-body">
+              <div class="ev-meta">
+                <span>📅 18 Dez · 19h</span>
+                <span>📍 Clube Municipal</span>
+                <span>👥 450 vagas</span>
+              </div>
+              <div>
+                <div class="mod-label">8 módulos ativos</div>
+                <div class="mod-chips">
+                  <span class="chip">Buffet</span>
+                  <span class="chip">Acompanhantes</span>
+                  <span class="chip">Kits / Blusas</span>
+                  <span class="chip">Crachá</span>
+                  <span class="chip">Sorteio 3D</span>
+                  <span class="chip">Álbum</span>
+                  <span class="chip off">Certificados</span>
+                </div>
+              </div>
+              <div class="ev-stats">
+                <div><strong>386</strong><span>Inscritos</span></div>
+                <div><strong>112</strong><span>Acomp.</span></div>
+                <div><strong>42</strong><span>Brindes</span></div>
+              </div>
+              <div class="ev-actions">
+                <a href="03-portal-participante-cracha.html" class="btn">Portal</a>
+                <a href="02-painel-evento-modular.html" class="btn btn-ink">Gerenciar →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card" data-search="forum inovacao digital programacao cracha certificado lbi enquete nps">
+            <div class="event-banner" style="background:linear-gradient(130deg,#5B53B8,#27225B);">
+              <div class="eb-top">
+                <span class="status-badge">● Ao vivo</span>
+                <span class="ev-type">Seminário</span>
+              </div>
+              <div class="ev-title">Fórum de Inovação Digital</div>
+            </div>
+            <div class="ev-body">
+              <div class="ev-meta">
+                <span>📅 22–23 Dez</span>
+                <span>📍 Auditório PMM</span>
+                <span>👥 600 vagas</span>
+              </div>
+              <div>
+                <div class="mod-label">8 módulos ativos</div>
+                <div class="mod-chips">
+                  <span class="chip">Programação</span>
+                  <span class="chip">Crachá</span>
+                  <span class="chip">Certificados</span>
+                  <span class="chip">LBI</span>
+                  <span class="chip">Enquetes</span>
+                  <span class="chip">NPS</span>
+                  <span class="chip off">Sorteio</span>
+                </div>
+              </div>
+              <div class="ev-stats">
+                <div><strong>548</strong><span>Inscritos</span></div>
+                <div><strong>419</strong><span>Presentes</span></div>
+                <div><strong>12</strong><span>Palestras</span></div>
+              </div>
+              <div class="ev-actions">
+                <a href="03-portal-participante-cracha.html" class="btn">Portal</a>
+                <a href="02-painel-evento-modular.html" class="btn btn-ink">Gerenciar →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card" data-search="cerimonia posse gestores protocolo convidados vip lbi buffet">
+            <div class="event-banner" style="background:linear-gradient(130deg,#B96D1F,#68370B);">
+              <div class="eb-top">
+                <span class="status-badge">● Abertas</span>
+                <span class="ev-type">Cerimônia</span>
+              </div>
+              <div class="ev-title">Posse de Novos Gestores</div>
+            </div>
+            <div class="ev-body">
+              <div class="ev-meta">
+                <span>📅 08 Jan · 10h</span>
+                <span>📍 Teatro Les Artistes</span>
+                <span>👥 300 vagas</span>
+              </div>
+              <div>
+                <div class="mod-label">6 módulos ativos</div>
+                <div class="mod-chips">
+                  <span class="chip">Cerimonial</span>
+                  <span class="chip">VIPs</span>
+                  <span class="chip">LBI</span>
+                  <span class="chip">Coquetel</span>
+                  <span class="chip">Álbum</span>
+                  <span class="chip off">Blusas</span>
+                </div>
+              </div>
+              <div class="ev-stats">
+                <div><strong>270</strong><span>Confirm.</span></div>
+                <div><strong>24</strong><span>Mesa/VIP</span></div>
+                <div><strong>18</strong><span>Imprensa</span></div>
+              </div>
+              <div class="ev-actions">
+                <a href="03-portal-participante-cracha.html" class="btn">Portal</a>
+                <a href="02-painel-evento-modular.html" class="btn btn-ink">Gerenciar →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card" data-search="oficina lgpd servidores certificado nps enxuto">
+            <div class="event-banner" style="background:linear-gradient(130deg,#177E5B,#0C4230);">
+              <div class="eb-top">
+                <span class="status-badge">● Rascunho</span>
+                <span class="ev-type">Oficina</span>
+              </div>
+              <div class="ev-title">Oficina Prática de LGPD</div>
+            </div>
+            <div class="ev-body">
+              <div class="ev-meta">
+                <span>📅 15 Jan · 08h30</span>
+                <span>📍 Sala ESPI 04</span>
+                <span>👥 80 vagas</span>
+              </div>
+              <div>
+                <div class="mod-label">4 módulos ativos — enxuto</div>
+                <div class="mod-chips">
+                  <span class="chip">Inscrição</span>
+                  <span class="chip">Check-in QR</span>
+                  <span class="chip">Certificado 4h</span>
+                  <span class="chip">NPS</span>
+                  <span class="chip off">Buffet</span>
+                  <span class="chip off">Sorteio</span>
+                </div>
+              </div>
+              <div class="ev-stats">
+                <div><strong>80</strong><span>Vagas</span></div>
+                <div><strong>4h</strong><span>Carga</span></div>
+                <div><strong>75%</strong><span>Mínimo</span></div>
+              </div>
+              <div class="ev-actions">
+                <a href="03-portal-participante-cracha.html" class="btn">Portal</a>
+                <a href="02-painel-evento-modular.html" class="btn btn-ink">Gerenciar →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- WIZARD VIEW (MOBILE-FIRST 3 STEPS) -->
+      <section id="viewWizard" class="hidden fade-in">
+        <span class="eyebrow">Novo Evento Modular</span>
+        <h1>Monte sob medida.</h1>
+        <p class="lead">Escolha um modelo base e ligue ou desligue módulos com um toque.</p>
+
+        <div class="wizard-progress">
+          <div class="wp-seg active" id="seg1"></div>
+          <div class="wp-seg" id="seg2"></div>
+          <div class="wp-seg" id="seg3"></div>
+        </div>
+        <div class="wp-caption" id="wpCaption">PASSO 1 DE 3 · IDENTIDADE E MODELO</div>
+
+        <div class="wizard-shell">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <!-- STEP 1 -->
+            <div class="card" id="step1">
+              <label style="font-size:12px; font-weight:800;">Deslize e escolha um modelo base</label>
+              <div class="preset-scroll">
+                <button type="button" class="preset-card active" onclick="applyPreset('confra', this)">
+                  <span class="ico">🎉</span><strong>Confraternização</strong><span>Buffet, sorteio, acompanhante</span>
+                </button>
+                <button type="button" class="preset-card" onclick="applyPreset('seminario', this)">
+                  <span class="ico">🎤</span><strong>Seminário</strong><span>Agenda, crachá, certificado</span>
+                </button>
+                <button type="button" class="preset-card" onclick="applyPreset('cerimonia', this)">
+                  <span class="ico">🏛️</span><strong>Cerimônia</strong><span>Protocolo, VIP, coquetel</span>
+                </button>
+                <button type="button" class="preset-card" onclick="applyPreset('oficina', this)">
+                  <span class="ico">📘</span><strong>Oficina Enxuta</strong><span>Check-in, certif., NPS</span>
+                </button>
+                <button type="button" class="preset-card" onclick="applyPreset('livre', this)">
+                  <span class="ico">🧩</span><strong>Do Zero</strong><span>Só base essencial</span>
+                </button>
+              </div>
+
+              <div class="form-stack">
+                <div class="field full">
+                  <label>Nome do evento</label>
+                  <input id="evName" value="Confraternização SEMAD 2026" oninput="syncPreview()" />
+                </div>
+                <div class="field">
+                  <label>Data e horário</label>
+                  <input id="evDate" value="18 Dez 2026 · 19h" oninput="syncPreview()" />
+                </div>
+                <div class="field">
+                  <label>Local</label>
+                  <input id="evPlace" value="Clube Municipal" oninput="syncPreview()" />
+                </div>
+                <div class="field full">
+                  <label>Cor principal do evento</label>
+                  <div class="swatch-row">
+                    <button type="button" class="swatch active" style="background:#0D6E6E" onclick="pickColor('#0D6E6E',this)"></button>
+                    <button type="button" class="swatch" style="background:#5B53B8" onclick="pickColor('#5B53B8',this)"></button>
+                    <button type="button" class="swatch" style="background:#B96D1F" onclick="pickColor('#B96D1F',this)"></button>
+                    <button type="button" class="swatch" style="background:#177E5B" onclick="pickColor('#177E5B',this)"></button>
+                    <button type="button" class="swatch" style="background:#B83B48" onclick="pickColor('#B83B48',this)"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="card hidden" id="step2">
+              <div id="moduleGroups"></div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="card hidden" id="step3">
+              <h2 style="font-family:var(--font-display); font-size:21px; margin-bottom:6px;">Resumo do evento</h2>
+              <p style="font-size:12.5px; color:var(--ink-muted); margin-bottom:10px;">Só os módulos ativos aparecerão no painel, no formulário mobile e nos relatórios.</p>
+              <div id="summaryList"></div>
+            </div>
+
+            <div class="wizard-bar">
+              <button type="button" class="btn" id="btnPrev" onclick="prevStep()" disabled>← Voltar</button>
+              <button type="button" class="btn btn-primary" id="btnNext" onclick="nextStep()">Módulos →</button>
+              <a href="02-painel-evento-modular.html" class="btn btn-ink hidden" id="btnFinish">Abrir Painel →</a>
+            </div>
+          </div>
+
+          <!-- Compact Live Preview -->
+          <aside class="preview-box" id="pvBox">
+            <div class="pv-top">
+              <h3 id="pvTitle">Confraternização SEMAD 2026</h3>
+              <span class="pv-pill" id="pvCount">8 ativos</span>
+            </div>
+            <p style="font-size:11.5px; opacity:.8; margin-top:4px;" id="pvMeta">18 Dez 2026 · 19h · Clube Municipal</p>
+            <div class="pv-chips" id="pvChips"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Thumb-Zone Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegação mobile">
+      <button type="button" id="bnHub" class="active" onclick="switchView('hub')"><span class="ico">🗂️</span>Eventos</button>
+      <button type="button" id="bnWiz" class="cta-plus" onclick="openWizard()"><span class="ico">＋</span>Criar</button>
+      <a href="02-painel-evento-modular.html"><span class="ico">⚙️</span>Painel</a>
+      <a href="03-portal-participante-cracha.html"><span class="ico">🪪</span>Portal</a>
+    </nav>
+  </div>
+
+  <script>
+    const MODULES = [
+      { id: 'inscricao', group: 'Essenciais', icon: '📝', name: 'Inscrição Dinâmica', desc: 'Form online + LGPD', sub: 'Modo', opts: ['Aberta', 'Pré-lista', 'Aprovação'] },
+      { id: 'checkin', group: 'Essenciais', icon: '📲', name: 'Check-in & QR', desc: 'Leitura rápida na entrada', sub: 'Tipo', opts: ['QR + CPF', 'Só QR'] },
+      { id: 'cracha', group: 'Pessoas & Acesso', icon: '🪪', name: 'Crachá', desc: 'Digital e impressão', sub: 'Saída', opts: ['Só digital', 'Térmica', 'A4'] },
+      { id: 'convidados', group: 'Pessoas & Acesso', icon: '👥', name: 'Convidados / VIP', desc: 'Acompanhante e mesa', sub: 'Limite', opts: ['1 acomp.', 'Até 2', 'Só VIP'] },
+      { id: 'acessibilidade', group: 'Pessoas & Acesso', icon: '♿', name: 'Acessibilidade (LBI)', desc: 'Libras, mobilidade, PCD', sub: 'Campo', opts: ['Opcional', 'Obrigatório'] },
+      { id: 'buffet', group: 'Experiência', icon: '🍽️', name: 'Buffet & Dietas', desc: 'Alergias e voucher QR', sub: 'Menu', opts: ['Coffee+Almoço', 'Coquetel', 'Coffee'] },
+      { id: 'kits', group: 'Experiência', icon: '👕', name: 'Kits / Blusas', desc: 'Tamanho e retirada', sub: 'Item', opts: ['Blusa', 'Kit', 'Ambos'] },
+      { id: 'programacao', group: 'Experiência', icon: '🗓️', name: 'Programação', desc: 'Trilhas e salas', sub: 'Grade', opts: ['Única', 'Multi-sala'] },
+      { id: 'sorteio', group: 'Palco & Engajamento', icon: '🎁', name: 'Sorteio 3D + Nº da Sorte', desc: 'Ticket/pulseira Bluetooth + voz', sub: 'Mídia', opts: ['Só digital', 'Ticket BT 58mm', 'Pulseira BT'] },
+      { id: 'cerimonial', group: 'Palco & Engajamento', icon: '🏛️', name: 'Cerimonial', desc: 'Mesa e roteiro', sub: 'Tipo', opts: ['Oficial', 'Simples'] },
+      { id: 'enquetes', group: 'Palco & Engajamento', icon: '💬', name: 'Enquetes ao Vivo', desc: 'Perguntas do público', sub: 'Filtro', opts: ['Moderada', 'Direta'] },
+      { id: 'album', group: 'Palco & Engajamento', icon: '📸', name: 'Álbum de Fotos', desc: 'Marca d’água oficial', sub: 'Acesso', opts: ['Público', 'Equipe'] },
+      { id: 'certificados', group: 'Pós-Evento', icon: '📜', name: 'Certificados', desc: 'PDF com código QR', sub: 'Freq. mín.', opts: ['75%', '100%', 'Manual'] },
+      { id: 'nps', group: 'Pós-Evento', icon: '⭐', name: 'Pesquisa NPS', desc: 'Avaliação pós-evento', sub: 'Envio', opts: ['Automático', 'Manual'] },
+    ];
+
+    const PRESETS = {
+      confra: ['inscricao','checkin','cracha','convidados','buffet','kits','sorteio','album'],
+      seminario: ['inscricao','checkin','cracha','acessibilidade','programacao','enquetes','certificados','nps'],
+      cerimonia: ['checkin','convidados','acessibilidade','buffet','cerimonial','album'],
+      oficina: ['inscricao','checkin','certificados','nps'],
+      livre: ['inscricao','checkin'],
+    };
+
+    const state = { step: 1, color: '#0D6E6E', enabled: new Set(PRESETS.confra) };
+
+    function toggleFrame() {
+      document.body.classList.toggle('frame-mobile');
+      const btn = document.getElementById('vpToggle');
+      const active = document.body.classList.contains('frame-mobile');
+      btn.classList.toggle('active', active);
+      btn.textContent = active ? '↔ Tela cheia' : '📱 Testar 390px';
+    }
+
+    function switchView(v) {
+      document.getElementById('viewHub').classList.toggle('hidden', v !== 'hub');
+      document.getElementById('viewWizard').classList.toggle('hidden', v !== 'wizard');
+      document.getElementById('bnHub').classList.toggle('active', v === 'hub');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWizard() { switchView('wizard'); goStep(1); }
+
+    function applyPreset(key, el) {
+      document.querySelectorAll('.preset-card').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      state.enabled = new Set(PRESETS[key]);
+      renderModules(); syncPreview();
+    }
+
+    function pickColor(hex, el) {
+      state.color = hex;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('pvBox').style.background = `linear-gradient(155deg, ${hex}, #0F2933)`;
+    }
+
+    function renderModules() {
+      const groups = [...new Set(MODULES.map(m => m.group))];
+      document.getElementById('moduleGroups').innerHTML = groups.map(g => `
+        <div class="mod-group-title">${g}</div>
+        <div class="mod-list">
+          ${MODULES.filter(m => m.group === g).map(m => {
+            const on = state.enabled.has(m.id);
+            return `
+              <div class="mod-item ${on ? 'on' : ''}" onclick="toggleMod('${m.id}')">
+                <div class="mod-head">
+                  <div class="mod-left">
+                    <div class="mod-ico">${m.icon}</div>
+                    <div><strong>${m.name}</strong><p>${m.desc}</p></div>
+                  </div>
+                  <div class="switch"></div>
+                </div>
+                ${on ? `
+                  <div class="mod-sub" onclick="event.stopPropagation()">
+                    <span>${m.sub}:</span>
+                    <select>${m.opts.map(o => `<option>${o}</option>`).join('')}</select>
+                  </div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function toggleMod(id) {
+      if (state.enabled.has(id)) state.enabled.delete(id);
+      else state.enabled.add(id);
+      renderModules(); syncPreview();
+      if (state.step === 3) renderSummary();
+    }
+
+    function syncPreview() {
+      const name = document.getElementById('evName').value.trim() || 'Novo Evento';
+      const date = document.getElementById('evDate').value.trim();
+      const place = document.getElementById('evPlace').value.trim();
+      const active = MODULES.filter(m => state.enabled.has(m.id));
+      document.getElementById('pvTitle').textContent = name;
+      document.getElementById('pvMeta').textContent = [date, place].filter(Boolean).join(' · ');
+      document.getElementById('pvCount').textContent = `${active.length} ativos`;
+      document.getElementById('pvChips').innerHTML = active.map(m => `<span>${m.icon} ${m.name}</span>`).join('');
+    }
+
+    function renderSummary() {
+      const active = MODULES.filter(m => state.enabled.has(m.id));
+      document.getElementById('summaryList').innerHTML = active.map(m => `
+        <div class="summary-item">
+          <div><strong>${m.icon} ${m.name}</strong><div style="font-size:11px; color:var(--ink-muted);">${m.group}</div></div>
+          <span class="tag-on">Ativo</span>
+        </div>
+      `).join('');
+    }
+
+    function goStep(n) {
+      state.step = n;
+      const labels = ['PASSO 1 DE 3 · IDENTIDADE E MODELO', 'PASSO 2 DE 3 · LIGAR / DESLIGAR MÓDULOS', 'PASSO 3 DE 3 · RESUMO FINAL'];
+      document.getElementById('wpCaption').textContent = labels[n - 1];
+      [1,2,3].forEach(i => {
+        document.getElementById('step' + i).classList.toggle('hidden', i !== n);
+        const s = document.getElementById('seg' + i);
+        s.className = 'wp-seg ' + (i < n ? 'done' : i === n ? 'active' : '');
+      });
+      document.getElementById('btnPrev').disabled = n === 1;
+      document.getElementById('btnNext').classList.toggle('hidden', n === 3);
+      document.getElementById('btnFinish').classList.toggle('hidden', n !== 3);
+      document.getElementById('btnNext').textContent = n === 1 ? 'Módulos →' : 'Resumo →';
+      if (n === 2) renderModules();
+      if (n === 3) renderSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function nextStep() { if (state.step < 3) goStep(state.step + 1); }
+    function prevStep() { if (state.step > 1) goStep(state.step - 1); }
+
+    function filterCards(q) {
+      const term = q.toLowerCase().trim();
+      document.querySelectorAll('#eventsGrid .event-card').forEach(c => {
+        const hay = (c.dataset.search || '') + ' ' + c.textContent.toLowerCase();
+        c.style.display = hay.includes(term) ? '' : 'none';
+      });
+    }
+
+    renderModules();
+    syncPreview();
+  </script>
+</body>
+</html>
