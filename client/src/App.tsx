@@ -23,6 +23,7 @@ import CheckinPage from "@/pages/CheckinPage";
 import CheckinQrPrintPage from "@/pages/CheckinQrPrintPage";
 import ParticipantsControlPage from "@/pages/ParticipantsControlPage";
 import EventPanelPage from "@/pages/EventPanelPage";
+import ParticipantPortalPage from "@/pages/ParticipantPortalPage";
 
 function RequireAuth({ component: Component }: { component: ComponentType }) {
   const { loading, authenticated } = useAuth();
@@ -59,6 +60,9 @@ function Router() {
         <Route path="/evento/:slug/checkin-qr" component={CheckinQrPrintPage} />
         <Route path="/evento/:slug/painel">{() => <RequireAuth component={EventPanelPage} />}</Route>
         <Route path="/evento/:slug/painel/:tab">{() => <RequireAuth component={EventPanelPage} />}</Route>
+        <Route path="/evento/:slug/portal" component={ParticipantPortalPage} />
+        <Route path="/evento/:slug/credencial" component={ParticipantPortalPage} />
+        <Route path="/evento/:slug/credencial/:numero" component={ParticipantPortalPage} />
         <Route component={NotFound} />
       </Switch>
     </WouterRouter>

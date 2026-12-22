@@ -184,3 +184,8 @@
 ### Fase 3 — Painel Adaptativo & Pré-inscrição Dinâmica
 - **Painel Modular (`/evento/:slug/painel`, `EventPanelPage.tsx`)**: `tab-strip` horizontal + `bottom-nav` + bottom-sheet `Módulos` no mobile; sidebar adaptativa em `lg:`. Bloqueio de URL direta a módulo desligado com `ModuleDisabledEmptyState`.
 - **Formulário Dinâmico (`PreRegistrationPage.tsx`, `server/routes/preRegistration.ts`)**: `GET /api/campaigns/:slug/public-config` e validação condicional por módulo (`kits`, `buffet`, `convidados`, `acessibilidade` LBI, LGPD).
+
+### Fase 4 — Crachás Digitais/Impressos, Convidados VIP & Acessibilidade (LBI)
+- **Credencial pública (`/evento/:slug/portal`, `/evento/:slug/credencial`, `ParticipantPortalPage.tsx`)**: QR SVG real (`qrcode`), sem exposição de CPF, selos condicionais para Nº da Sorte, Vouchers Buffet, Kits e Acompanhantes.
+- **Estúdio de Crachás (`BadgesStudioTab.tsx`)**: categorias (`Servidor`, `VIP`, `Palestrante`, `Imprensa`, `Staff`), modos de impressão `@media print` para A4 (8 por folha) e térmica 100×150mm.
+- **Convidados & LBI (`server/routes/modular/credentialRoutes.ts`)**: acompanhantes múltiplos respeitando `maxCompanions` com check-in individual e resumo operacional LBI (`/operational/lbi-summary`).
