@@ -164,3 +164,19 @@
 
 
 
+
+
+---
+
+## Plataforma Modular de Eventos PMM (Fases 1 a 7)
+
+### Fase 1 — Contrato Modular, Presets & Migração SQL (`shared/`, `sql/`, `server/`)
+- **Schema tipado de 14 módulos (`shared/campaign/modulesSchema.ts`)**: `inscricao`, `checkin`, `cracha`, `convidados`, `acessibilidade`, `buffet`, `kits`, `programacao`, `sorteio`, `cerimonial`, `enquetes`, `album`, `certificados` e `nps`, cada qual com `enabled` e sub-configurações validadas via Zod.
+- **Presets & Retrocompatibilidade**: 5 presets prontos (`confra`, `seminario`, `cerimonia`, `oficina`, `livre`) e `resolveCampaignModules(campaign)` garantindo que campanhas legadas sem `modules` (ex.: `dsti-2026`) mantenham `inscricao`, `checkin`, `sorteio`, `kits`, `buffet` e `convidados` ativos.
+- **Entidades modulares opcionais (`shared/campaign/modularEntities.ts`)**: extensões opcionais em `CampaignSchema`, `DrawRecordSchema` e `CampaignParticipantSchema`.
+- **Banco Oracle (`sql/06_modular_events_migration.sql`)**: script DDL revisável para Oracle 19c / `WE8MSWIN1252` (não executado automaticamente).
+- **API & Auditoria**: `GET /api/presets`, `presetId`/`modules` em `POST /api/campaigns` e `PATCH /api/campaigns/:slug`, guarda `assertModuleEnabled` (`403 MODULE_DISABLED`) e logs `CAMPAIGN_CREATED` / `CAMPAIGN_MODULES_UPDATED` em `EVT_AUDITORIA`.
+
+### Fase 2 — Hub Multi-Evento & Wizard Modular Mobile-First (`client/src/components/hub/`)
+- **Hub (`CampaignHub.tsx`)**: KPIs 2×2 mobile → 4 cols tablet, busca + filtros por status, cards em 1 col → 2 col → 3 col com chips de módulos ativos/desligados e menu preservando todas as rotas legadas (`Palco 3D`, `Estúdio`, `Controle Remoto`, `Check-in QR`, `Participantes`).
+- **Wizard em 3 passos (`CreateEventWizard.tsx`)**: carrossel de presets com `scroll-snap` no mobile → grid 5 cols em `md:`, switches dos 14 módulos com sub-configurações inline e resumo/preview ao vivo conectado a `POST /api/campaigns`.
