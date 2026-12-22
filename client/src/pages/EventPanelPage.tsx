@@ -11,6 +11,7 @@ import { ModuleDisabledEmptyState } from "@/components/panel/ModuleDisabledEmpty
 import { PanelOverviewTab } from "@/components/panel/PanelOverviewTab";
 import { PanelParticipantsTab } from "@/components/panel/PanelParticipantsTab";
 import { BadgesStudioTab } from "@/components/panel/BadgesStudioTab";
+import { BuffetPanelTab } from "@/components/panel/BuffetPanelTab";
 import { TAB_REQUIRED_MODULE, getVisiblePanelTabs, isPanelTabAllowed, type PanelTabId } from "@/components/panel/panelNavigation";
 
 const VALID_TABS = new Set<PanelTabId>([
@@ -55,6 +56,7 @@ function PanelTabContent({
   if (tab === "overview") return <PanelOverviewTab campaign={campaign} onSelectTab={onSelectTab} onNavigate={onNavigate} />;
   if (tab === "participants") return <PanelParticipantsTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} />;
   if (tab === "cracha") return <BadgesStudioTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} />;
+  if (tab === "buffet") return <BuffetPanelTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} onOpenScanner={() => onNavigate(`/evento/${campaign.slug}/buffet-scanner`)} />;
   if (tab === "reports") return renderPlaceholderTab("Relatórios Dinâmicos", "Exporte Excel (.xlsx) e PDF contendo somente os módulos ativos.", "Abrir Relatórios", () => onNavigate(`/evento/${campaign.slug}/relatorios`));
   if (tab === "sorteio") return renderPlaceholderTab("Sorteio & Número da Sorte", "Palco 3D, fila de tickets 58mm e pulseiras Tyvek.", "Abrir Palco 3D", () => onNavigate(`/evento/${campaign.slug}`));
   return renderPlaceholderTab(tab.toUpperCase(), "Módulo ativo neste evento.");

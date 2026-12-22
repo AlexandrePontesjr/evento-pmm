@@ -189,3 +189,7 @@
 - **Credencial pública (`/evento/:slug/portal`, `/evento/:slug/credencial`, `ParticipantPortalPage.tsx`)**: QR SVG real (`qrcode`), sem exposição de CPF, selos condicionais para Nº da Sorte, Vouchers Buffet, Kits e Acompanhantes.
 - **Estúdio de Crachás (`BadgesStudioTab.tsx`)**: categorias (`Servidor`, `VIP`, `Palestrante`, `Imprensa`, `Staff`), modos de impressão `@media print` para A4 (8 por folha) e térmica 100×150mm.
 - **Convidados & LBI (`server/routes/modular/credentialRoutes.ts`)**: acompanhantes múltiplos respeitando `maxCompanions` com check-in individual e resumo operacional LBI (`/operational/lbi-summary`).
+
+### Fase 5 — Buffet, Mapa da Cozinha PDF & Vouchers por QR
+- **Backend (`server/routes/modular/buffetRoutes.ts`)**: CRUD de turnos (`coffee`, `almoco`, `coquetel`, `jantar`), cálculo automático de cabeças (titulares + acompanhantes), PDF enxuto Mapa da Cozinha (`pdfkit`), emissão e baixa **idempotente** de vouchers (`409 VOUCHER_ALREADY_REDEEMED` em reuso) com auditoria em `EVT_AUDITORIA`.
+- **Frontend**: `BuffetPanelTab.tsx` e `BuffetScannerPage.tsx` (`/evento/:slug/buffet-scanner`) com barras de progresso e alertas críticos destacados.

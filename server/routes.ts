@@ -29,6 +29,7 @@ import { registerImportacaoLogRoutes } from "./routes/importacaoLog";
 import { registerAuditRoutes } from "./routes/audit";
 import { registerReportRoutes } from "./routes/reports";
 import { registerCredentialAndGuestRoutes } from "./routes/modular/credentialRoutes";
+import { registerBuffetRoutes } from "./routes/modular/buffetRoutes";
 import { AuditLogger } from "./audit/auditLogger";
 import { closeOraclePool } from "./db/oraclePool";
 import { getSessionUser, requireRole } from "./auth/oracleAuth";
@@ -144,6 +145,7 @@ export async function registerRoutes(
   registerAuditRoutes(app, auditLogger, envResolver);
   registerReportRoutes(app, store, auditLogger, envResolver);
   registerCredentialAndGuestRoutes(app, { store, wsHub, auditLogger, envResolver });
+  registerBuffetRoutes(app, { store, wsHub, auditLogger, envResolver });
   registerAvatarRoutes(app, store, avatarJobManager, wsHub, envResolver);
   const publicBaseUrlResolver = () =>
     settingsStore.getEffectiveEnv(options.ttsEnv ?? process.env).PUBLIC_BASE_URL;
