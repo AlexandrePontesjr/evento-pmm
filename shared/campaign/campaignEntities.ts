@@ -11,6 +11,26 @@ import {
   VoiceSlotSchema,
 } from "./themeSchema";
 import { PrizeGroupSchema, PrizeSchema, PrizeTierSchema, type Prize } from "./prizeHelpers";
+import {
+  CampaignModulesSchema,
+  EventPresetIdSchema,
+  ModuleIdSchema,
+  listEnabledModuleIds,
+  resolveCampaignModules,
+} from "./modulesSchema";
+import {
+  AccessibilityNeedsSchema,
+  BuffetShiftSchema,
+  BuffetVoucherSchema,
+  CeremonialAuthoritySchema,
+  CeremonialScriptItemSchema,
+  CertificateRecordSchema,
+  CompanionSchema,
+  EventSessionSchema,
+  LuckyNumberRecordSchema,
+  NpsResponseSchema,
+  ParticipantCategorySchema,
+} from "./modularEntities";
 
 export const CustomAvatarSchema = z.object({
   id: z.string().trim().min(1).max(64),
@@ -91,6 +111,16 @@ export const CampaignParticipantSchema = z.object({
   preFormularioEm: z.string().optional(),
   checkedIn: z.boolean().default(false),
   checkedInAt: z.string().optional(),
+  categoria: ParticipantCategorySchema.optional(),
+  mesa: z.string().trim().max(40).optional(),
+  badgeCode: z.string().trim().max(40).optional(),
+  badgePrinted: z.boolean().optional(),
+  badgePrintedAt: z.string().optional(),
+  acompanhantes: z.array(CompanionSchema).max(10).optional(),
+  acessibilidade: AccessibilityNeedsSchema.optional(),
+  kitRetirado: z.boolean().optional(),
+  kitRetiradoAt: z.string().optional(),
+  numeroSorte: z.string().trim().max(32).optional(),
 });
 export type CampaignParticipant = z.infer<typeof CampaignParticipantSchema>;
 
@@ -110,6 +140,7 @@ export const DrawRecordSchema = z.object({
   absentAt: z.string().optional(),
   auditHash: z.string().trim().min(8).max(128),
   announcementScript: z.string().trim().max(600).optional(),
+  participantLuckyNumber: z.string().trim().max(32).optional(),
 });
 export type DrawRecord = z.infer<typeof DrawRecordSchema>;
 
@@ -126,11 +157,24 @@ export const CampaignSchema = z.object({
   showStageControls: z.boolean().default(true),
   activePrizeId: z.string().trim().max(64).optional(),
   activeAvatarId: z.string().trim().max(64).optional(),
+  eventDate: z.string().trim().max(80).optional(),
+  eventLocation: z.string().trim().max(160).optional(),
+  maxCapacity: z.number().int().min(1).max(100000).optional(),
+  presetId: EventPresetIdSchema.optional(),
+  modules: CampaignModulesSchema.optional(),
   theme: ThemePackSchema,
   prizeGroups: z.array(PrizeGroupSchema).default([]),
   prizes: z.array(PrizeSchema).default([]),
   participants: z.array(CampaignParticipantSchema).default([]),
   draws: z.array(DrawRecordSchema).default([]),
+  buffetShifts: z.array(BuffetShiftSchema).optional(),
+  buffetVouchers: z.array(BuffetVoucherSchema).optional(),
+  luckyNumbers: z.array(LuckyNumberRecordSchema).optional(),
+  sessions: z.array(EventSessionSchema).optional(),
+  ceremonialAuthorities: z.array(CeremonialAuthoritySchema).optional(),
+  ceremonialScript: z.array(CeremonialScriptItemSchema).optional(),
+  certificates: z.array(CertificateRecordSchema).optional(),
+  npsResponses: z.array(NpsResponseSchema).optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -143,6 +187,12 @@ export const CampaignSummarySchema = z.object({
   description: z.string().optional(),
   status: CampaignStatusSchema,
   checkinMode: CheckinModeSchema,
+  eventDate: z.string().optional(),
+  eventLocation: z.string().optional(),
+  maxCapacity: z.number().int().optional(),
+  presetId: EventPresetIdSchema.optional(),
+  activeModules: z.array(ModuleIdSchema).optional(),
+  enabledModuleCount: z.number().int().optional(),
   participantCount: z.number().int(),
   checkedInCount: z.number().int(),
   prizeCount: z.number().int(),
@@ -241,6 +291,8 @@ export function interpolateAnnouncementTemplate(
 }
 
 export function buildCampaignSummary(campaign: Campaign): CampaignSummary {
+  const effectiveModules = resolveCampaignModules(campaign);
+  const activeModules = listEnabledModuleIds(effectiveModules);
   return {
     id: campaign.id,
     slug: campaign.slug,
@@ -248,6 +300,12 @@ export function buildCampaignSummary(campaign: Campaign): CampaignSummary {
     description: campaign.description,
     status: campaign.status,
     checkinMode: campaign.checkinMode,
+    eventDate: campaign.eventDate,
+    eventLocation: campaign.eventLocation,
+    maxCapacity: campaign.maxCapacity,
+    presetId: campaign.presetId,
+    activeModules,
+    enabledModuleCount: activeModules.length,
     participantCount: campaign.participants.length,
     checkedInCount: campaign.participants.filter((p) => p.checkedIn).length,
     prizeCount: campaign.prizes.reduce((acc, p) => acc + p.quantity, 0),

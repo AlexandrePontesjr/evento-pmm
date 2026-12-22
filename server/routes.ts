@@ -136,7 +136,7 @@ export async function registerRoutes(
 
   const auditLogger = new AuditLogger(store.getBaseDir());
   registerOracleAuthRoutes(app, auditLogger, envResolver);
-  registerCampaignRoutes(app, store, wsHub, envResolver);
+  registerCampaignRoutes(app, store, wsHub, envResolver, auditLogger);
   registerCheckinRoutes(app, store, wsHub, envResolver);
   registerPreRegistrationRoutes(app, store, auditLogger, wsHub, envResolver);
   registerImportacaoLogRoutes(app, { store, auditLogger, wsHub, envResolver });

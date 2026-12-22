@@ -3,6 +3,8 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import {
   CampaignParticipantSchema,
+  EventPresetIdSchema,
+  PartialCampaignModulesSchema,
   PrizeEligibilityFilterSchema,
   PrizeGroupSchema,
   PrizeSchema,
@@ -13,18 +15,25 @@ import {
 } from "@shared/campaignSchema";
 import type { ICampaignStore } from "../../storage/campaignStore";
 import type { CampaignWsHub } from "../../realtime/wsHub";
+import type { AuditLogger } from "../../audit/auditLogger";
 import { type EnvResolver } from "../../auth/oracleAuth";
 
 export interface CampaignRouteDeps {
   store: ICampaignStore;
   wsHub?: CampaignWsHub;
   envResolver: EnvResolver;
+  auditLogger?: AuditLogger;
 }
 
 export const CreateCampaignBodySchema = z.object({
   name: z.string().trim().min(2).max(120),
   slug: z.string().trim().min(2).max(64).optional(),
   description: z.string().trim().max(300).optional(),
+  eventDate: z.string().trim().max(80).optional(),
+  eventLocation: z.string().trim().max(160).optional(),
+  maxCapacity: z.number().int().min(1).max(100000).optional(),
+  presetId: EventPresetIdSchema.optional(),
+  modules: PartialCampaignModulesSchema.optional(),
   checkinMode: z.enum(["disabled", "pre_registered", "open_registration"]).default("pre_registered"),
   requireCheckinForDraw: z.boolean().default(false),
   allowRepeatWinners: z.boolean().default(false),
@@ -39,6 +48,11 @@ export const CreateCampaignBodySchema = z.object({
 export const PatchCampaignBodySchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   description: z.string().trim().max(300).optional(),
+  eventDate: z.string().trim().max(80).nullable().optional(),
+  eventLocation: z.string().trim().max(160).nullable().optional(),
+  maxCapacity: z.number().int().min(1).max(100000).nullable().optional(),
+  presetId: EventPresetIdSchema.optional(),
+  modules: PartialCampaignModulesSchema.optional(),
   status: z.enum(["draft", "live", "finished"]).optional(),
   checkinMode: z.enum(["disabled", "pre_registered", "open_registration"]).optional(),
   requireCheckinForDraw: z.boolean().optional(),

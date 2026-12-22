@@ -6,6 +6,8 @@ import type {
   CampaignTemplate,
   CustomAvatar,
   DrawRecord,
+  EventPresetId,
+  PartialCampaignModules,
   Prize,
   PrizeEligibilityFilter,
   PrizeGroup,
@@ -105,6 +107,11 @@ export const campaignApi = {
     name: string;
     slug?: string;
     description?: string;
+    eventDate?: string;
+    eventLocation?: string;
+    maxCapacity?: number;
+    presetId?: EventPresetId;
+    modules?: PartialCampaignModules;
     checkinMode?: "disabled" | "pre_registered" | "open_registration";
     requireCheckinForDraw?: boolean;
     allowRepeatWinners?: boolean;
@@ -124,6 +131,11 @@ export const campaignApi = {
     body: Partial<{
       name: string;
       description: string;
+      eventDate: string | null;
+      eventLocation: string | null;
+      maxCapacity: number | null;
+      presetId: EventPresetId;
+      modules: PartialCampaignModules;
       status: "draft" | "live" | "finished";
       checkinMode: "disabled" | "pre_registered" | "open_registration";
       requireCheckinForDraw: boolean;

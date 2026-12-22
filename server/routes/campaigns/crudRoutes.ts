@@ -4,8 +4,14 @@ import type { z } from "zod";
 import {
   CampaignSchema,
   DEFAULT_DSTI_THEME,
+  EVENT_PRESETS,
+  MODULE_CATALOG,
   buildCampaignSummary,
+  createModulesFromPreset,
   enforceReadablePalette,
+  listEnabledModuleIds,
+  mergeCampaignModules,
+  resolveCampaignModules,
   slugifyCampaignName,
   sortPrizesByGroups,
   type Campaign,
@@ -13,6 +19,7 @@ import {
   type PrizeGroup,
 } from "@shared/campaignSchema";
 import { requireAuth, requireRole } from "../../auth/oracleAuth";
+import { logModularAudit } from "../modular/moduleGuard";
 import {
   CreateCampaignBodySchema,
   PatchCampaignBodySchema,
@@ -76,10 +83,18 @@ function applyCampaignPatch(
   current: Campaign,
   patch: z.infer<typeof PatchCampaignBodySchema>
 ): Campaign {
+  const nextModules = patch.modules
+    ? mergeCampaignModules(resolveCampaignModules(current), patch.modules)
+    : current.modules;
   return {
     ...current,
     name: patch.name ?? current.name,
     description: patch.description !== undefined ? patch.description : current.description,
+    eventDate: patch.eventDate === null ? undefined : patch.eventDate ?? current.eventDate,
+    eventLocation: patch.eventLocation === null ? undefined : patch.eventLocation ?? current.eventLocation,
+    maxCapacity: patch.maxCapacity === null ? undefined : patch.maxCapacity ?? current.maxCapacity,
+    presetId: patch.presetId ?? current.presetId,
+    modules: nextModules,
     status: patch.status ?? current.status,
     checkinMode: patch.checkinMode ?? current.checkinMode,
     requireCheckinForDraw: patch.requireCheckinForDraw ?? current.requireCheckinForDraw,
@@ -104,47 +119,62 @@ function applyCampaignPatch(
   };
 }
 
+function buildCampaignFromCreateBody(
+  data: z.infer<typeof CreateCampaignBodySchema>,
+  finalSlug: string,
+  defaults: { theme: typeof DEFAULT_DSTI_THEME; prizeGroups: PrizeGroup[]; prizes: Prize[] }
+): Campaign {
+  const now = new Date().toISOString();
+  const presetId = data.presetId ?? "confra";
+  const modules = createModulesFromPreset(presetId, data.modules);
+  return CampaignSchema.parse({
+    id: `cmp-${crypto.randomUUID().slice(0, 8)}`,
+    slug: finalSlug,
+    name: data.name,
+    description: data.description,
+    eventDate: data.eventDate,
+    eventLocation: data.eventLocation,
+    maxCapacity: data.maxCapacity,
+    presetId,
+    modules,
+    status: "live",
+    checkinMode: data.checkinMode,
+    requireCheckinForDraw: data.requireCheckinForDraw,
+    allowRepeatWinners: data.allowRepeatWinners,
+    showPrizeDisplay: data.showPrizeDisplay,
+    showStageControls: data.showStageControls,
+    activePrizeId: defaults.prizes[0]?.id,
+    theme: { ...defaults.theme, palette: enforceReadablePalette(defaults.theme.palette) },
+    prizeGroups: defaults.prizeGroups,
+    prizes: defaults.prizes,
+    participants: [],
+    draws: [],
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
 function handleCreateCampaign(deps: CampaignRouteDeps) {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const parsed = CreateCampaignBodySchema.safeParse(req.body);
       if (!parsed.success) {
-        return sendCampaignError(
-          res,
-          400,
-          "INVALID_CAMPAIGN",
-          parsed.error.issues[0]?.message ?? "Dados inválidos"
-        );
+        return sendCampaignError(res, 400, "INVALID_CAMPAIGN", parsed.error.issues[0]?.message ?? "Dados inválidos");
       }
       const data = parsed.data;
       const finalSlug = await resolveUniqueSlug(deps, data.slug || data.name);
-      const { theme, prizeGroups, prizes } = await resolveTemplateDefaults(deps, data);
-      const now = new Date().toISOString();
-      const campaign = CampaignSchema.parse({
-        id: `cmp-${crypto.randomUUID().slice(0, 8)}`,
-        slug: finalSlug,
-        name: data.name,
-        description: data.description,
-        status: "live",
-        checkinMode: data.checkinMode,
-        requireCheckinForDraw: data.requireCheckinForDraw,
-        allowRepeatWinners: data.allowRepeatWinners,
-        showPrizeDisplay: data.showPrizeDisplay,
-        showStageControls: data.showStageControls,
-        activePrizeId: prizes[0]?.id,
-        theme: { ...theme, palette: enforceReadablePalette(theme.palette) },
-        prizeGroups,
-        prizes,
-        participants: [],
-        draws: [],
-        createdAt: now,
-        updatedAt: now,
+      const defaults = await resolveTemplateDefaults(deps, data);
+      const saved = await deps.store.saveCampaign(buildCampaignFromCreateBody(data, finalSlug, defaults));
+      await logModularAudit({
+        auditLogger: deps.auditLogger,
+        campaignSlug: saved.slug,
+        req,
+        action: "CAMPAIGN_CREATED",
+        entity: "EVENTO",
+        entityId: saved.slug,
+        after: { presetId: saved.presetId, activeModules: listEnabledModuleIds(resolveCampaignModules(saved)) },
       });
-      const saved = await deps.store.saveCampaign(campaign);
-      return res.status(201).json({
-        campaign: sanitizeCampaignForPublic(saved),
-        summary: buildCampaignSummary(saved),
-      });
+      return res.status(201).json({ campaign: sanitizeCampaignForPublic(saved), summary: buildCampaignSummary(saved) });
     } catch (err) {
       next(err);
     }
@@ -165,10 +195,23 @@ function handlePatchCampaign(deps: CampaignRouteDeps) {
           parsed.error.issues[0]?.message ?? "Dados inválidos"
         );
       }
+      const beforeModules = listEnabledModuleIds(resolveCampaignModules(existing));
       const updated = await deps.store.updateCampaign(existing.slug, (current) =>
         applyCampaignPatch(current, parsed.data)
       );
       if (!updated) return sendCampaignError(res, 404, "NOT_FOUND", "Campanha não encontrada.");
+      if (parsed.data.modules) {
+        await logModularAudit({
+          auditLogger: deps.auditLogger,
+          campaignSlug: updated.slug,
+          req,
+          action: "CAMPAIGN_MODULES_UPDATED",
+          entity: "EVENTO",
+          entityId: updated.slug,
+          before: { activeModules: beforeModules },
+          after: { activeModules: listEnabledModuleIds(resolveCampaignModules(updated)) },
+        });
+      }
       deps.wsHub?.broadcastCampaignUpdated(updated);
       return res.json({ campaign: sanitizeCampaignForPublic(updated) });
     } catch (err) {
@@ -249,6 +292,9 @@ export function registerCampaignCrudRoutes(app: Express, deps: CampaignRouteDeps
     } catch (err) {
       next(err);
     }
+  });
+  app.get("/api/presets", authOnly, (_req, res) => {
+    res.json({ presets: Object.values(EVENT_PRESETS), modules: MODULE_CATALOG });
   });
   app.get("/api/templates", authOnly, async (_req, res, next) => {
     try {
