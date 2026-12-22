@@ -13,6 +13,10 @@ import { PanelParticipantsTab } from "@/components/panel/PanelParticipantsTab";
 import { BadgesStudioTab } from "@/components/panel/BadgesStudioTab";
 import { BuffetPanelTab } from "@/components/panel/BuffetPanelTab";
 import { RaffleLuckyTab } from "@/components/panel/RaffleLuckyTab";
+import { SchedulePanelTab } from "@/components/panel/SchedulePanelTab";
+import { CeremonialPanelTab } from "@/components/panel/CeremonialPanelTab";
+import { CertificatesPanelTab } from "@/components/panel/CertificatesPanelTab";
+import { ReportsPanelTab } from "@/components/panel/ReportsPanelTab";
 import { TAB_REQUIRED_MODULE, getVisiblePanelTabs, isPanelTabAllowed, type PanelTabId } from "@/components/panel/panelNavigation";
 
 const VALID_TABS = new Set<PanelTabId>([
@@ -24,43 +28,25 @@ function resolveInitialTab(rawTab?: string): PanelTabId {
   return "overview";
 }
 
-function renderPlaceholderTab(title: string, desc: string, actionLabel?: string, onAction?: () => void) {
-  return (
-    <div className="rounded-2xl bg-white border border-[#DFDDD3] p-5 space-y-3 shadow-sm">
-      <h1 className="text-xl font-bold text-[#0F2933]">{title}</h1>
-      <p className="text-xs text-[#4E636C]">{desc}</p>
-      {actionLabel && onAction && (
-        <button type="button" onClick={onAction} className="min-h-[44px] px-4 rounded-xl bg-[#0D6E6E] text-white text-xs font-bold">
-          {actionLabel}
-        </button>
-      )}
-    </div>
-  );
-}
-
 function PanelTabContent({
   tab, campaign, canEdit, onCampaignUpdated, onSelectTab, onNavigate, onEnableModule,
 }: {
-  tab: PanelTabId;
-  campaign: Campaign;
-  canEdit: boolean;
-  onCampaignUpdated: (c: Campaign) => void;
-  onSelectTab: (t: PanelTabId) => void;
-  onNavigate: (p: string) => void;
-  onEnableModule: (id: ModuleId) => void;
+  tab: PanelTabId; campaign: Campaign; canEdit: boolean; onCampaignUpdated: (c: Campaign) => void;
+  onSelectTab: (t: PanelTabId) => void; onNavigate: (p: string) => void; onEnableModule: (id: ModuleId) => void;
 }) {
   const modules = resolveCampaignModules(campaign);
   if (!isPanelTabAllowed(tab, modules)) {
-    const required = TAB_REQUIRED_MODULE[tab]!;
-    return <ModuleDisabledEmptyState moduleId={required} canManage={canEdit} onEnable={onEnableModule} onBack={() => onSelectTab("overview")} />;
+    return <ModuleDisabledEmptyState moduleId={TAB_REQUIRED_MODULE[tab]!} canManage={canEdit} onEnable={onEnableModule} onBack={() => onSelectTab("overview")} />;
   }
   if (tab === "overview") return <PanelOverviewTab campaign={campaign} onSelectTab={onSelectTab} onNavigate={onNavigate} />;
   if (tab === "participants") return <PanelParticipantsTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} />;
   if (tab === "cracha") return <BadgesStudioTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} />;
   if (tab === "buffet") return <BuffetPanelTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} onOpenScanner={() => onNavigate(`/evento/${campaign.slug}/buffet-scanner`)} />;
-  if (tab === "reports") return renderPlaceholderTab("Relatórios Dinâmicos", "Exporte Excel (.xlsx) e PDF contendo somente os módulos ativos.", "Abrir Relatórios", () => onNavigate(`/evento/${campaign.slug}/relatorios`));
+  if (tab === "programacao") return <SchedulePanelTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} />;
+  if (tab === "cerimonial") return <CeremonialPanelTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} />;
+  if (tab === "certificados") return <CertificatesPanelTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} />;
   if (tab === "sorteio") return <RaffleLuckyTab campaign={campaign} canEdit={canEdit} onCampaignUpdated={onCampaignUpdated} onOpenStage={() => onNavigate(`/evento/${campaign.slug}`)} />;
-  return renderPlaceholderTab(tab.toUpperCase(), "Módulo ativo neste evento.");
+  return <ReportsPanelTab slug={campaign.slug} />;
 }
 
 export default function EventPanelPage() {

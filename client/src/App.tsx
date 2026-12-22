@@ -25,6 +25,7 @@ import ParticipantsControlPage from "@/pages/ParticipantsControlPage";
 import EventPanelPage from "@/pages/EventPanelPage";
 import ParticipantPortalPage from "@/pages/ParticipantPortalPage";
 import BuffetScannerPage from "@/pages/BuffetScannerPage";
+import CertificateValidatePage from "@/pages/CertificateValidatePage";
 
 function RequireAuth({ component: Component }: { component: ComponentType }) {
   const { loading, authenticated } = useAuth();
@@ -65,6 +66,8 @@ function Router() {
         <Route path="/evento/:slug/credencial" component={ParticipantPortalPage} />
         <Route path="/evento/:slug/credencial/:numero" component={ParticipantPortalPage} />
         <Route path="/evento/:slug/buffet-scanner">{() => <RequireAuth component={BuffetScannerPage} />}</Route>
+        <Route path="/certificado/validar" component={CertificateValidatePage} />
+        <Route path="/certificado/validar/:code" component={CertificateValidatePage} />
         <Route component={NotFound} />
       </Switch>
     </WouterRouter>

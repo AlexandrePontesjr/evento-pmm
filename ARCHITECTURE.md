@@ -197,3 +197,8 @@
 ### Fase 6 — Número da Sorte & Impressora Bluetooth (ESC/POS + Fallback)
 - **Backend (`luckyNumberGenerator.ts`, `luckyNumberRoutes.ts`)**: geração única sequencial ou aleatória 4 dígitos, disparo automático opcional no check-in (`checkin.ts`, `participantRoutes.ts`), status `gerado`/`impresso`/`reimpresso`/`invalidado` e inclusão de `participantLuckyNumber` em `DrawRecord`.
 - **Frontend (`client/src/lib/thermalPrinter.ts`, `RaffleLuckyTab.tsx`, `LuckyMediaPreview.tsx`)**: geradores ESC/POS puros para Ticket 58mm e Pulseira Tyvek (com sanitização ASCII PT-BR, QR nativo ESC/POS e chunking BLE), driver `Web Bluetooth` e fallback automático via `window.print` / PDF (AirPrint / iOS Safari).
+
+### Fase 7 — Programação, Cerimonial, Certificados, NPS & Relatórios Dinâmicos
+- **Programação & Cerimonial (`scheduleCeremonialRoutes.ts`, `SchedulePanelTab.tsx`, `CeremonialPanelTab.tsx`)**: CRUD de sessões/salas com lotação, lista de espera automática e check-in por sessão; precedência da mesa diretora e roteiro minuto a minuto imprimível.
+- **Certificados & NPS (`postEventRoutes.ts`, `CertificatesPanelTab.tsx`, `CertificateValidatePage.tsx`)**: emissão em lote respeitando frequência mínima, PDF (`pdfkit`) com QR Code PNG (`qrcode`), validação pública (`/certificado/validar/:code`) com `rateLimit` e pesquisa NPS (`1..5`) com resumo estatístico.
+- **Relatórios Dinâmicos (`reportsHelpers.ts`, `reports.ts`, `ReportsPanelTab.tsx`, `ReportsPage.tsx`)**: resumo, colunas/abas Excel (`.xlsx`) e seções PDF gerados **exclusivamente** para os módulos ativos, mantendo retrocompatibilidade integral com `dsti-2026`.
