@@ -53,6 +53,7 @@ function buildDrawRecord(
     drawnAt,
     auditHash,
     announcementScript,
+    participantLuckyNumber: chosen.numeroSorte,
   };
 }
 

@@ -1,7 +1,7 @@
 import type { Participant } from "./FileUpload";
 
 interface WinnerCardProps {
-  winner: Participant;
+  winner: Participant & { numeroSorte?: string };
   order: number;
   isLatest?: boolean;
   compact?: boolean;
@@ -45,7 +45,7 @@ export default function WinnerCard({
           compact ? "text-[10px] px-2 py-0.5" : "text-xs px-2.5 py-0.5"
         }`}
       >
-        #{winner.numero}
+        {winner.numeroSorte || `#${winner.numero}`}
       </span>
     </div>
   );

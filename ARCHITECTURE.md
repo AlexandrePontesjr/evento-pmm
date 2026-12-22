@@ -193,3 +193,7 @@
 ### Fase 5 — Buffet, Mapa da Cozinha PDF & Vouchers por QR
 - **Backend (`server/routes/modular/buffetRoutes.ts`)**: CRUD de turnos (`coffee`, `almoco`, `coquetel`, `jantar`), cálculo automático de cabeças (titulares + acompanhantes), PDF enxuto Mapa da Cozinha (`pdfkit`), emissão e baixa **idempotente** de vouchers (`409 VOUCHER_ALREADY_REDEEMED` em reuso) com auditoria em `EVT_AUDITORIA`.
 - **Frontend**: `BuffetPanelTab.tsx` e `BuffetScannerPage.tsx` (`/evento/:slug/buffet-scanner`) com barras de progresso e alertas críticos destacados.
+
+### Fase 6 — Número da Sorte & Impressora Bluetooth (ESC/POS + Fallback)
+- **Backend (`luckyNumberGenerator.ts`, `luckyNumberRoutes.ts`)**: geração única sequencial ou aleatória 4 dígitos, disparo automático opcional no check-in (`checkin.ts`, `participantRoutes.ts`), status `gerado`/`impresso`/`reimpresso`/`invalidado` e inclusão de `participantLuckyNumber` em `DrawRecord`.
+- **Frontend (`client/src/lib/thermalPrinter.ts`, `RaffleLuckyTab.tsx`, `LuckyMediaPreview.tsx`)**: geradores ESC/POS puros para Ticket 58mm e Pulseira Tyvek (com sanitização ASCII PT-BR, QR nativo ESC/POS e chunking BLE), driver `Web Bluetooth` e fallback automático via `window.print` / PDF (AirPrint / iOS Safari).

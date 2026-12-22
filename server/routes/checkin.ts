@@ -5,6 +5,7 @@ import type { ICampaignStore } from "../storage/campaignStore";
 import type { CampaignWsHub } from "../realtime/wsHub";
 import { getSessionUser, type EnvResolver } from "../auth/oracleAuth";
 import { createFixedWindowRateLimiter } from "../http/rateLimit";
+import { ensureAutoLuckyNumber } from "./modular/luckyNumberGenerator";
 
 const CheckinBodySchema = z.object({
   numero: z.number().int().positive().optional(),
@@ -206,7 +207,7 @@ export function registerCheckinRoutes(
             checkedIn: true,
             checkedInAt: now,
           };
-          return { ...current, participants: nextParticipants };
+          return ensureAutoLuckyNumber({ ...current, participants: nextParticipants }, target.numero);
         }
 
         // 2) If not found in list, allow open registration only when mode is open_registration

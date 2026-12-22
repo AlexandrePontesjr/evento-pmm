@@ -1,6 +1,7 @@
 import type { Express, NextFunction, Request, Response } from "express";
 import type { CampaignParticipant } from "@shared/campaignSchema";
 import { requireRole } from "../../auth/oracleAuth";
+import { ensureAutoLuckyNumber } from "../modular/luckyNumberGenerator";
 import {
   AddParticipantBodySchema,
   PatchParticipantBodySchema,
@@ -141,7 +142,8 @@ function handlePatchParticipant(deps: CampaignRouteDeps) {
         result = applyParticipantPatch(current.participants[idx], parsed.data);
         const participants = current.participants.slice();
         participants[idx] = result.next;
-        return { ...current, participants };
+        const base = { ...current, participants };
+        return result.becamePresent ? ensureAutoLuckyNumber(base, numero) : base;
       });
       if (!updated) return sendCampaignError(res, 404, "NOT_FOUND", "Campanha não encontrada.");
       if (!result) return sendCampaignError(res, 404, "PARTICIPANT_NOT_FOUND", "Participante não encontrado.");
