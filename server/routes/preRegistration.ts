@@ -1,6 +1,5 @@
 import type { Express, NextFunction, Request, Response } from "express";
-import { z } from "zod";
-import { ShirtFitSchema, ShirtSizeSchema, type CampaignParticipant } from "@shared/campaignSchema";
+import { resolveCampaignModules, type CampaignModules, type CampaignParticipant } from "@shared/campaignSchema";
 import type { ICampaignStore } from "../storage/campaignStore";
 import type { CampaignWsHub } from "../realtime/wsHub";
 import { withOracleConnection } from "../db/oraclePool";
@@ -10,43 +9,23 @@ import {
   type IImportacaoLogRepo,
   type ImportacaoLogRecord,
 } from "../db/importacaoLogRepo";
-import { GeoPayloadSchema, type AuditLogger } from "../audit/auditLogger";
+import { type AuditLogger } from "../audit/auditLogger";
 import { createFixedWindowRateLimiter } from "../http/rateLimit";
-
-function onlyDigits(raw?: string | null): string {
-  return String(raw ?? "").replace(/\D/g, "");
-}
+import { assertModuleEnabled } from "./modular/moduleGuard";
+import {
+  BasePreRegisterSchema,
+  buildModularParticipant,
+  buildPublicCampaignConfig,
+  onlyDigits,
+  validateConditionalPreRegister,
+  type PreRegisterData,
+} from "./preRegistrationHelpers";
 
 function maskCpf(cpf?: string | null): string {
   const digits = onlyDigits(cpf);
   if (digits.length !== 11) return "";
   return `***.${digits.slice(3, 6)}.${digits.slice(6, 9)}-**`;
 }
-
-const PreRegisterBodySchema = z.object({
-  cpf: z.string().trim().max(18).optional().or(z.literal("")),
-  nome: z.string().trim().min(2, "Informe seu nome completo.").max(160),
-  matricula: z.string().trim().max(30).optional(),
-  setor: z.string().trim().max(160).optional(),
-  cargo: z.string().trim().max(160).optional(),
-  email: z.string().trim().email("E-mail inválido.").max(160).optional().or(z.literal("")),
-  telefone: z.string().trim().max(30).optional(),
-  tamanhoBlusa: ShirtSizeSchema,
-  modelagemBlusa: ShirtFitSchema.default("UNISSEX"),
-  possuiAlergia: z.boolean().default(false),
-  alergiaIntolerancia: z.string().trim().max(500).optional(),
-  restricaoAlimentar: z.string().trim().max(500).optional(),
-  possuiAcompanhante: z.boolean().default(false),
-  nomeAcompanhante: z.string().trim().max(160).optional(),
-  observacoes: z.string().trim().max(600).optional(),
-  consentimentoLgpd: z.boolean().refine((v) => v === true, {
-    message: "É necessário aceitar o termo de uso dos dados (LGPD).",
-  }),
-  idImportacaoLog: z.number().int().positive().optional(),
-  geo: GeoPayloadSchema.optional(),
-});
-
-type PreRegisterData = z.infer<typeof PreRegisterBodySchema>;
 
 const lookupLimiter = createFixedWindowRateLimiter({ maxRequests: 120, windowMs: 60_000 });
 const preRegLimiter = createFixedWindowRateLimiter({ maxRequests: 120, windowMs: 60_000 });
@@ -196,38 +175,6 @@ async function handleLookupCpf(
   }
 }
 
-function buildPreRegisteredParticipant(
-  data: PreRegisterData,
-  resolvedCpf: string,
-  numero: number,
-  nowIso: string,
-  prev?: CampaignParticipant
-): CampaignParticipant {
-  return {
-    ...(prev ?? { peso: 1, checkedIn: false }),
-    numero,
-    nome: data.nome,
-    cpf: resolvedCpf || prev?.cpf || undefined,
-    matricula: data.matricula || prev?.matricula,
-    setor: data.setor || prev?.setor,
-    cargo: data.cargo || prev?.cargo,
-    email: data.email || prev?.email,
-    telefone: data.telefone || prev?.telefone,
-    tamanhoBlusa: data.tamanhoBlusa,
-    modelagemBlusa: data.modelagemBlusa,
-    possuiAlergia: data.possuiAlergia,
-    alergiaIntolerancia: data.possuiAlergia ? data.alergiaIntolerancia?.trim() : undefined,
-    restricaoAlimentar: data.restricaoAlimentar?.trim() || undefined,
-    possuiAcompanhante: data.possuiAcompanhante,
-    nomeAcompanhante: data.possuiAcompanhante ? data.nomeAcompanhante?.trim() : undefined,
-    observacoes: data.observacoes?.trim() || undefined,
-    origemCadastro: "pre_formulario",
-    consentimentoLgpd: true,
-    consentimentoLgpdAt: prev?.consentimentoLgpdAt ?? nowIso,
-    preFormularioEm: nowIso,
-  };
-}
-
 function findExistingParticipantIndex(
   participants: CampaignParticipant[],
   resolvedCpf: string,
@@ -245,6 +192,7 @@ function findExistingParticipantIndex(
 function applyPreRegisterToList(
   participants: CampaignParticipant[],
   data: PreRegisterData,
+  modules: CampaignModules,
   resolvedCpf: string,
   nowIso: string
 ): { nextParticipants: CampaignParticipant[]; saved: CampaignParticipant; isUpdate: boolean } {
@@ -252,12 +200,12 @@ function applyPreRegisterToList(
   const idx = findExistingParticipantIndex(nextParticipants, resolvedCpf, data.nome);
   if (idx >= 0) {
     const prev = nextParticipants[idx];
-    const saved = buildPreRegisteredParticipant(data, resolvedCpf, prev.numero, nowIso, prev);
+    const saved = buildModularParticipant(data, modules, resolvedCpf, prev.numero, nowIso, prev);
     nextParticipants[idx] = saved;
     return { nextParticipants, saved, isUpdate: true };
   }
   const nextNumero = nextParticipants.reduce((max, p) => Math.max(max, p.numero), 0) + 1;
-  const saved = buildPreRegisteredParticipant(data, resolvedCpf, nextNumero, nowIso);
+  const saved = buildModularParticipant(data, modules, resolvedCpf, nextNumero, nowIso);
   nextParticipants.push(saved);
   return { nextParticipants, saved, isUpdate: false };
 }
@@ -325,26 +273,25 @@ async function mirrorParticipantToOracle(
   }, env).catch(() => undefined);
 }
 
-function validatePreRegisterInput(req: Request, res: Response): { data: PreRegisterData; cpfDigits: string } | null {
+function validatePreRegisterInput(
+  req: Request,
+  res: Response,
+  modules: CampaignModules
+): { data: PreRegisterData; cpfDigits: string } | null {
   if (!checkRateLimit(req, res, preRegLimiter, "Muitos envios. Aguarde alguns segundos.")) return null;
-  const parsed = PreRegisterBodySchema.safeParse(req.body ?? {});
+  const parsed = BasePreRegisterSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
       error: { code: "INVALID_PRE_REGISTRATION", message: parsed.error.issues[0]?.message ?? "Dados do pré-formulário inválidos." },
     });
     return null;
   }
-  const rawCpf = parsed.data.cpf?.trim() ?? "";
-  const cpfDigits = rawCpf ? onlyDigits(rawCpf) : "";
-  if (rawCpf && cpfDigits.length !== 11) {
-    res.status(400).json({ error: { code: "INVALID_CPF", message: "CPF deve conter 11 dígitos." } });
+  const err = validateConditionalPreRegister(parsed.data, modules);
+  if (err) {
+    res.status(400).json({ error: err });
     return null;
   }
-  if (parsed.data.possuiAlergia && !parsed.data.alergiaIntolerancia?.trim()) {
-    res.status(400).json({ error: { code: "ALLERGY_DETAILS_REQUIRED", message: "Descreva qual é a alergia ou intolerância." } });
-    return null;
-  }
-  return { data: parsed.data, cpfDigits };
+  return { data: parsed.data, cpfDigits: onlyDigits(parsed.data.cpf) };
 }
 
 async function enrichFromImportLog(
@@ -423,7 +370,13 @@ async function handlePreRegister(
   repo: IImportacaoLogRepo
 ) {
   try {
-    const validated = validatePreRegisterInput(req, res);
+    const campaignBefore = await store.getCampaignBySlug(req.params.slug);
+    if (!campaignBefore) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Evento não encontrado." } });
+    }
+    if (!assertModuleEnabled(campaignBefore, "inscricao", res)) return;
+    const modules = resolveCampaignModules(campaignBefore);
+    const validated = validatePreRegisterInput(req, res, modules);
     if (!validated) return;
     const env = envResolver();
     const { resolvedCpf, enrichedData } = await enrichFromImportLog(validated.data, validated.cpfDigits, repo, env);
@@ -431,7 +384,7 @@ async function handlePreRegister(
     let savedParticipant: CampaignParticipant | null = null;
     let isUpdate = false;
     const updatedCampaign = await store.updateCampaign(req.params.slug, (campaign) => {
-      const applied = applyPreRegisterToList(campaign.participants, enrichedData, resolvedCpf, nowIso);
+      const applied = applyPreRegisterToList(campaign.participants, enrichedData, modules, resolvedCpf, nowIso);
       savedParticipant = applied.saved;
       isUpdate = applied.isUpdate;
       return { ...campaign, participants: applied.nextParticipants };
@@ -456,6 +409,15 @@ export function registerPreRegistrationRoutes(
   envResolver: () => Record<string, string | undefined> = () => process.env,
   repo: IImportacaoLogRepo = oracleImportacaoLogRepo
 ): void {
+  app.get("/api/campaigns/:slug/public-config", async (req, res, next) => {
+    try {
+      const campaign = await store.getCampaignBySlug(req.params.slug);
+      if (!campaign) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Evento não encontrado." } });
+      return res.json(buildPublicCampaignConfig(campaign, resolveCampaignModules(campaign)));
+    } catch (err) {
+      next(err);
+    }
+  });
   app.get("/api/campaigns/:slug/lookup", (req, res, next) =>
     handleLookup(req, res, next, store, repo, envResolver)
   );

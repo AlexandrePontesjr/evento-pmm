@@ -224,4 +224,52 @@ describe("PreRegistration routes: lookup by CPF or name and simplified pre-regis
     assert.equal(okBody.participant.nome, "Carlos Manual");
     assert.equal(okBody.participant.tamanhoBlusa, "GG");
   });
+
+  it("supports conditional validation based on active modules", async () => {
+    const { createModulesFromPreset } = await import("@shared/campaignSchema");
+    const oficina = {
+      ...createSeedDstiCampaign(),
+      slug: "oficina-cond",
+      id: "cmp-oficina-cond",
+      modules: createModulesFromPreset("oficina"),
+      participants: [],
+    };
+    await store.saveCampaign(oficina);
+
+    const pubRes = await fetch(`${baseUrl}/api/campaigns/oficina-cond/public-config`);
+    assert.equal(pubRes.status, 200);
+    const pub = await pubRes.json();
+    assert.equal(pub.modules.kits.enabled, false);
+
+    const okRes = await fetch(`${baseUrl}/api/campaigns/oficina-cond/pre-register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: "Pedro Almeida", consentimentoLgpd: true }),
+    });
+    assert.equal(okRes.status, 201);
+
+    const failRes = await fetch(`${baseUrl}/api/campaigns/dsti-2026/pre-register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: "Sem Blusa Teste", consentimentoLgpd: true }),
+    });
+    assert.equal(failRes.status, 400);
+    assert.equal((await failRes.json()).error.code, "SHIRT_SIZE_REQUIRED");
+
+    const closed = {
+      ...createSeedDstiCampaign(),
+      slug: "inscricao-fechada",
+      id: "cmp-closed",
+      modules: createModulesFromPreset("cerimonia"),
+      participants: [],
+    };
+    await store.saveCampaign(closed);
+    const closedRes = await fetch(`${baseUrl}/api/campaigns/inscricao-fechada/pre-register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: "Teste Fechado", consentimentoLgpd: true }),
+    });
+    assert.equal(closedRes.status, 403);
+    assert.equal((await closedRes.json()).error.code, "MODULE_DISABLED");
+  });
 });

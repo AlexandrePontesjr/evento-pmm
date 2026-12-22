@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { ArrowLeft, Loader2, LogOut, Plus, RefreshCw, Search, Wifi, WifiOff, X } from "lucide-react";
+import { resolveCampaignModules } from "@shared/campaignSchema";
 import LoginPage from "@/pages/LoginPage";
 import { useAuth } from "@/contexts/AuthContext";
 import { resetThemeToDefault } from "@/contexts/CampaignContext";
@@ -176,10 +177,11 @@ function ControlEmptyOrMissing({ state, onBack }: { state: ReturnType<typeof use
 
 function ParticipantsControlList({ state }: { state: ReturnType<typeof useParticipantsControlState> }) {
   const hasFilter = Boolean(state.query.trim()) || state.statusFilter !== "all" || state.sectorFilter !== "all";
+  const modules = state.campaign ? resolveCampaignModules(state.campaign) : undefined;
   return (
     <div className="space-y-2">
       {state.visible.length > 0 ? state.visible.map((p) => (
-        <ParticipantControlRow key={p.numero} participant={p} busy={state.busyNumero === p.numero} onTogglePresence={(item) => void state.togglePresence(item)} onRemove={(item) => void state.removeParticipant(item)} />
+        <ParticipantControlRow key={p.numero} participant={p} modules={modules} busy={state.busyNumero === p.numero} onTogglePresence={(item) => void state.togglePresence(item)} onRemove={(item) => void state.removeParticipant(item)} />
       )) : (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-8 text-center space-y-2.5">
           <p className="text-sm font-bold text-slate-600">Nenhum participante encontrado.</p>

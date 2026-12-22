@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { z } from "zod";
+import { resolveCampaignModules } from "@shared/campaignSchema";
 import type { ICampaignStore } from "../storage/campaignStore";
 import type { CampaignWsHub } from "../realtime/wsHub";
 import { getSessionUser, type EnvResolver } from "../auth/oracleAuth";
@@ -65,6 +66,7 @@ export function registerCheckinRoutes(
         slug: campaign.slug,
         name: campaign.name,
         checkinMode: campaign.checkinMode,
+        modules: resolveCampaignModules(campaign),
         uiStyle: campaign.theme.stage.uiStyle,
         branding: campaign.theme.branding,
         palette: campaign.theme.palette,

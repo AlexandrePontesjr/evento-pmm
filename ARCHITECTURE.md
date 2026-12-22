@@ -180,3 +180,7 @@
 ### Fase 2 — Hub Multi-Evento & Wizard Modular Mobile-First (`client/src/components/hub/`)
 - **Hub (`CampaignHub.tsx`)**: KPIs 2×2 mobile → 4 cols tablet, busca + filtros por status, cards em 1 col → 2 col → 3 col com chips de módulos ativos/desligados e menu preservando todas as rotas legadas (`Palco 3D`, `Estúdio`, `Controle Remoto`, `Check-in QR`, `Participantes`).
 - **Wizard em 3 passos (`CreateEventWizard.tsx`)**: carrossel de presets com `scroll-snap` no mobile → grid 5 cols em `md:`, switches dos 14 módulos com sub-configurações inline e resumo/preview ao vivo conectado a `POST /api/campaigns`.
+
+### Fase 3 — Painel Adaptativo & Pré-inscrição Dinâmica
+- **Painel Modular (`/evento/:slug/painel`, `EventPanelPage.tsx`)**: `tab-strip` horizontal + `bottom-nav` + bottom-sheet `Módulos` no mobile; sidebar adaptativa em `lg:`. Bloqueio de URL direta a módulo desligado com `ModuleDisabledEmptyState`.
+- **Formulário Dinâmico (`PreRegistrationPage.tsx`, `server/routes/preRegistration.ts`)**: `GET /api/campaigns/:slug/public-config` e validação condicional por módulo (`kits`, `buffet`, `convidados`, `acessibilidade` LBI, LGPD).

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Loader2, Trash2, X } from "lucide-react";
-import type { CampaignParticipant } from "@shared/campaignSchema";
+import type { CampaignModules, CampaignParticipant } from "@shared/campaignSchema";
 import { formatCheckinTime } from "../checkin/checkinHelpers";
 
 type InlineConfirmMode = null | "undo" | "delete";
@@ -92,12 +92,24 @@ function RowActions({ participant: p, busy, confirmMode, setConfirmMode, onToggl
 
 interface ParticipantControlRowProps {
   participant: CampaignParticipant;
+  modules?: CampaignModules;
   busy: boolean;
   onTogglePresence: (p: CampaignParticipant) => void;
   onRemove: (p: CampaignParticipant) => void;
 }
 
-export function ParticipantControlRow({ participant: p, busy, onTogglePresence, onRemove }: ParticipantControlRowProps) {
+function buildRowTags(p: CampaignParticipant, modules?: CampaignModules): string[] {
+  if (!modules) return [];
+  const tags: string[] = [];
+  if (modules.kits.enabled && p.tamanhoBlusa && p.tamanhoBlusa !== "NAO_QUERO") tags.push(`Blusa ${p.tamanhoBlusa}`);
+  if (modules.buffet.enabled && (p.possuiAlergia || p.restricaoAlimentar?.trim())) tags.push(p.possuiAlergia ? "Alergia" : "Restrição");
+  if (modules.convidados.enabled && (p.acompanhantes?.length || p.possuiAcompanhante)) tags.push(`+${p.acompanhantes?.length || 1} acomp.`);
+  if (modules.acessibilidade.enabled && p.acessibilidade?.items?.length) tags.push(`LBI: ${p.acessibilidade.items[0]}`);
+  if (modules.sorteio.enabled && p.numeroSorte) tags.push(p.numeroSorte);
+  return tags;
+}
+
+export function ParticipantControlRow({ participant: p, modules, busy, onTogglePresence, onRemove }: ParticipantControlRowProps) {
   const [confirmMode, setConfirmMode] = useState<InlineConfirmMode>(null);
   useEffect(() => {
     if (!confirmMode) return;
@@ -105,6 +117,7 @@ export function ParticipantControlRow({ participant: p, busy, onTogglePresence, 
     return () => window.clearTimeout(timer);
   }, [confirmMode]);
   const meta = [p.setor || "Sem setor", p.cargo].filter(Boolean).join(" · ");
+  const tags = buildRowTags(p, modules);
 
   return (
     <article
@@ -113,7 +126,7 @@ export function ParticipantControlRow({ participant: p, busy, onTogglePresence, 
         p.checkedIn ? "bg-emerald-50/35 border-emerald-200/80" : "bg-white border-slate-200"
       }`}
     >
-      <div className="min-w-0 flex-1 space-y-0.5">
+      <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-start gap-1.5">
           <span className="text-[11px] font-mono font-extrabold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md shrink-0 mt-0.5">#{p.numero}</span>
           <h3 className="text-[13.5px] sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 break-words">{p.nome}</h3>
@@ -123,6 +136,11 @@ export function ParticipantControlRow({ participant: p, busy, onTogglePresence, 
           {p.peso > 1 && <span className="text-[#155c63] font-bold">peso {p.peso}</span>}
           {p.checkedIn && p.checkedInAt && <span className="text-emerald-700 font-bold">· {formatCheckinTime(p.checkedInAt)}</span>}
         </div>
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-1 pl-0.5">
+            {tags.map((t) => <span key={t} className="rounded-full bg-[#E3F2F2] text-[#0D6E6E] px-2 py-0.5 text-[10px] font-bold">{t}</span>)}
+          </div>
+        )}
       </div>
       <RowActions participant={p} busy={busy} confirmMode={confirmMode} setConfirmMode={setConfirmMode} onTogglePresence={onTogglePresence} onRemove={onRemove} />
     </article>
