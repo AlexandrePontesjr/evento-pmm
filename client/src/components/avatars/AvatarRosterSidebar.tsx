@@ -21,7 +21,7 @@ function RosterThumb({ avatar }: { avatar: StageAvatarConfig }) {
       <img
         src={avatar.previewImageUrl}
         alt={avatar.displayName}
-        className="w-[38px] h-[38px] rounded-[11px] object-cover border border-slate-200 bg-white shrink-0"
+        className="w-[38px] h-[38px] rounded-[11px] object-cover border border-[#DFDDD3] bg-white shrink-0"
       />
     );
   }
@@ -53,23 +53,23 @@ function RosterItemRow({
       type="button"
       onClick={onSelect}
       data-testid={`avatar-library-item-${avatar.id}`}
-      className={`w-full text-left rounded-[13px] border-[1.5px] p-2.5 flex items-center gap-2.5 transition ${
+      className={`w-full text-left rounded-xl border-[1.5px] p-2.5 flex items-center gap-2.5 transition ${
         isActive
-          ? "bg-[#eef8f8] border-[#1e7880]"
-          : "bg-slate-50 border-transparent hover:bg-slate-100"
+          ? "bg-[#E3F2F2] border-[#0D6E6E]"
+          : "bg-[#F4F3EE] border-transparent hover:bg-[#EAE8E0]"
       }`}
     >
       <RosterThumb avatar={avatar} />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-extrabold text-slate-900 truncate">
+        <div className="text-[13px] font-bold text-[#0F2933] truncate">
           {avatar.displayName}
         </div>
-        <div className="text-[11px] text-slate-500 truncate">
+        <div className="text-[11px] text-[#71858E] truncate">
           {getAvatarRigSummary(avatar, custom)}
         </div>
       </div>
       {orderIndex >= 0 && (
-        <span className="rounded-md bg-[#e6f5f6] text-[#155c63] border border-[#1e7880]/20 px-1.5 py-0.5 text-[10px] font-extrabold shrink-0">
+        <span className="rounded-md bg-white text-[#0D6E6E] border border-[#C0E0E0] px-1.5 py-0.5 text-[10px] font-extrabold shrink-0">
           #{orderIndex + 1}
         </span>
       )}
@@ -91,13 +91,13 @@ export default function AvatarRosterSidebar({
   return (
     <aside
       data-testid="avatar-roster-sidebar"
-      className="rounded-[18px] bg-white border border-slate-200/90 p-3.5 shadow-sm space-y-2.5"
+      className="rounded-2xl bg-white border border-[#DFDDD3] p-3.5 shadow-sm space-y-2.5"
     >
       <div className="flex items-center justify-between px-1 py-0.5">
-        <h2 className="text-xs font-extrabold uppercase tracking-[0.06em] text-slate-500">
+        <h2 className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#71858E]">
           Avatares ({allAvatars.length})
         </h2>
-        <span className="text-[11px] font-medium text-slate-400">Global</span>
+        <span className="text-[11px] font-medium text-[#71858E]">Global</span>
       </div>
 
       <div className="grid gap-2 max-h-[420px] lg:max-h-[560px] overflow-y-auto pr-0.5">

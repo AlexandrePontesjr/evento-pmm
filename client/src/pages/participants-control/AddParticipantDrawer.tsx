@@ -22,7 +22,7 @@ import { findCheckinDuplicateSuggestions, type CheckinParticipantItem } from "..
 import type { AddParticipantDraft } from "./useParticipantsControlState";
 
 const fieldClass =
-  "w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1e7880]/25 focus:border-[#1e7880]";
+  "w-full min-h-[44px] rounded-xl border border-[#C6C2B5] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0F2933] placeholder:text-[#71858E] focus:outline-none focus:ring-2 focus:ring-[#0D6E6E]/20 focus:border-[#0D6E6E]";
 
 function DuplicateMatchesAlert({
   matches,
@@ -42,7 +42,7 @@ function DuplicateMatchesAlert({
             {m.checkedIn ? (
               <span className="text-[10.5px] font-extrabold text-emerald-700 shrink-0">Já presente</span>
             ) : (
-              <button type="button" onClick={() => onConfirmExisting(m.numero)} className="rounded-lg bg-[#1e7880] hover:bg-[#155c63] px-2.5 py-1 text-[11px] font-extrabold text-white shrink-0">
+              <button type="button" onClick={() => onConfirmExisting(m.numero)} className="rounded-lg bg-[#0D6E6E] hover:bg-[#095454] px-2.5 py-1 text-[11px] font-extrabold text-white shrink-0">
                 Confirmar
               </button>
             )}
@@ -68,9 +68,9 @@ function PortalSearchTrigger({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       data-testid="button-drawer-open-portal-search"
-      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#a7d7db] bg-[#eaf6f7] hover:bg-[#d8eff1] text-[#155c63] min-h-[42px] px-3.5 py-2 text-xs font-extrabold transition"
+      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#C0E0E0] bg-[#E3F2F2] hover:bg-[#d8eff1] text-[#095454] min-h-[42px] px-3.5 py-2 text-xs font-extrabold transition"
     >
-      <Database className="w-4 h-4 text-[#1e7880]" />
+      <Database className="w-4 h-4 text-[#0D6E6E]" />
       <span>Buscar no PMM</span>
     </button>
   );
@@ -78,7 +78,7 @@ function PortalSearchTrigger({ onClick }: { onClick: () => void }) {
 
 function SubmitParticipantButton({ submitting, checkedIn, disabled }: { submitting: boolean; checkedIn: boolean; disabled: boolean }) {
   return (
-    <button type="submit" disabled={disabled} data-testid="button-control-add-submit" className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1e7880] hover:bg-[#155c63] text-white min-h-[48px] px-4 py-2.5 text-sm font-extrabold transition active:scale-[0.98] disabled:opacity-50">
+    <button type="submit" disabled={disabled} data-testid="button-control-add-submit" className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D6E6E] hover:bg-[#095454] text-white min-h-[48px] px-4 py-2.5 text-sm font-extrabold transition active:scale-[0.98] disabled:opacity-50">
       {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
       <span>{checkedIn ? "Adicionar e confirmar" : "Adicionar como pendente"}</span>
     </button>
@@ -120,16 +120,16 @@ function AddParticipantForm({ participants, sectors, submitting, onSubmit, onCon
           <input id="ctrl-add-cargo" value={cargo} onChange={(e) => setCargo(e.target.value)} placeholder="Ex: Analista" className={fieldClass} />
         </div>
       </div>
-      <details className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-2">
-        <summary className="cursor-pointer text-xs font-extrabold text-[#155c63]">Opções avançadas (TTS e Peso)</summary>
+      <details className="rounded-xl border border-dashed border-[#C6C2B5] bg-[#F4F3EE]/70 px-3 py-2">
+        <summary className="cursor-pointer text-xs font-extrabold text-[#095454]">Opções avançadas (TTS e Peso)</summary>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5">
           <input value={pronuncia} onChange={(e) => setPronuncia(e.target.value)} placeholder="Pronúncia TTS" className={fieldClass} />
           <input type="number" min={1} max={20} value={peso} onChange={(e) => setPeso(Number(e.target.value) || 1)} placeholder="Peso (1–20)" className={fieldClass} />
         </div>
       </details>
-      <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer">
+      <label className="flex items-center justify-between gap-3 rounded-xl border border-[#DFDDD3] bg-[#F4F3EE] px-3.5 py-2.5 cursor-pointer">
         <span className="text-xs font-extrabold text-slate-800">Já marcar como presente</span>
-        <input type="checkbox" checked={checkedIn} onChange={(e) => setCheckedIn(e.target.checked)} data-testid="checkbox-control-add-checkedin" className="w-5 h-5 accent-[#1e7880] rounded" />
+        <input type="checkbox" checked={checkedIn} onChange={(e) => setCheckedIn(e.target.checked)} data-testid="checkbox-control-add-checkedin" className="w-5 h-5 accent-[#0D6E6E] rounded" />
       </label>
       <SubmitParticipantButton submitting={submitting} checkedIn={checkedIn} disabled={submitting || nome.trim().length < 2} />
     </form>
@@ -152,7 +152,7 @@ function AddParticipantContainer({ isMobile, open, onOpenChange, children }: { i
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="bg-white border-slate-200 text-slate-900 rounded-t-3xl px-4 pb-6 max-h-[92dvh]">
+        <DrawerContent className="bg-white border-[#DFDDD3] text-[#0F2933] rounded-t-3xl px-4 pb-6 max-h-[92dvh]">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle className="text-base font-extrabold text-slate-900">Novo participante</DrawerTitle>
             <DrawerDescription className="text-xs text-slate-500">Cadastre rapidamente sem sair do controle de check-in.</DrawerDescription>
@@ -164,7 +164,7 @@ function AddParticipantContainer({ isMobile, open, onOpenChange, children }: { i
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-2xl bg-white border-slate-200 text-slate-900">
+      <DialogContent className="max-w-md rounded-2xl bg-white border-[#DFDDD3] text-[#0F2933]">
         <DialogHeader>
           <DialogTitle className="text-base font-extrabold text-slate-900">Novo participante</DialogTitle>
           <DialogDescription className="text-xs text-slate-500">Cadastre rapidamente sem sair do controle de check-in.</DialogDescription>

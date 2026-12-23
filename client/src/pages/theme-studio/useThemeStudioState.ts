@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { campaignApi, type PublicCampaign } from "@/lib/campaignApi";
 import { useAuth } from "@/contexts/AuthContext";
-import { applyThemeToDocument } from "@/contexts/CampaignContext";
+import { resetThemeToDefault } from "@/contexts/CampaignContext";
 import type { CampaignTemplate, CheckinMode, CustomAvatar, ThemePack } from "@shared/campaignSchema";
 import { useToast } from "@/hooks/use-toast";
 import { useThemeParticipantActions, useThemeSecurityActions } from "./useThemeStudioActions";
@@ -52,7 +52,7 @@ export function useThemeStudioState(slug: string) {
   const syncFromCampaign = (cmp: PublicCampaign) => {
     setCampaign(cmp); setDraftTheme(cmp.theme); setCampaignName(cmp.name);
     setCheckinMode(cmp.checkinMode); setRequireCheckin(cmp.requireCheckinForDraw);
-    setAllowRepeat(cmp.allowRepeatWinners); applyThemeToDocument(cmp.theme);
+    setAllowRepeat(cmp.allowRepeatWinners); resetThemeToDefault();
   };
 
   const { loading, customAvatars, templates } = useThemeCampaignDataLoader(slug, syncFromCampaign);
@@ -63,8 +63,8 @@ export function useThemeStudioState(slug: string) {
   const participantActions = useThemeParticipantActions(slug, campaign, syncFromCampaign);
 
   useEffect(() => {
-    if (draftTheme) applyThemeToDocument(draftTheme);
-  }, [draftTheme]);
+    resetThemeToDefault();
+  }, []);
 
   return {
     authLoading, authenticated, logout, campaign, draftTheme, setDraftTheme, campaignName, setCampaignName,

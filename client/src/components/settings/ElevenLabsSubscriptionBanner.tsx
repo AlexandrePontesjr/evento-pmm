@@ -36,11 +36,11 @@ export default function ElevenLabsSubscriptionBanner({
   return (
     <div
       data-testid="elevenlabs-subscription-banner"
-      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5"
+      className="rounded-xl border border-[#DFDDD3] bg-[#F4F3EE]/70 p-3.5 space-y-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#eef8f8] border border-[#1e7880]/25 px-2.5 py-0.5 text-[11px] font-semibold text-[#165e65] uppercase tracking-wide">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#E3F2F2] border border-[#C0E0E0] px-2.5 py-0.5 text-[11px] font-bold text-[#0D6E6E] uppercase tracking-wide">
             <Sparkles className="w-3 h-3" />
             {subscription ? `Plano ${subscription.tier}` : "Conta ElevenLabs"}
           </span>
@@ -106,24 +106,24 @@ export default function ElevenLabsSubscriptionBanner({
                 {formatNumber(subscription.characterCount)}
               </strong>{" "}
               / {formatNumber(subscription.characterLimit)} (
-              <strong className="text-[#165e65]">
+              <strong className="text-[#0D6E6E]">
                 {formatNumber(subscription.remainingCharacters)} restantes
               </strong>
               )
             </span>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-[#71858E]">
               {voicesCount} vozes sincronizadas
               {resetLabel ? ` · Renova em ${resetLabel}` : ""}
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#DFDDD3] overflow-hidden">
             <div
               className={`h-full transition-all ${
                 subscription.usagePercent >= 90
                   ? "bg-rose-500"
                   : subscription.usagePercent >= 70
                     ? "bg-amber-500"
-                    : "bg-[#1e7880]"
+                    : "bg-[#0D6E6E]"
               }`}
               style={{ width: `${subscription.usagePercent}%` }}
             />

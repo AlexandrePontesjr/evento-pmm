@@ -1,4 +1,4 @@
-import { ArrowLeft, Zap } from "lucide-react";
+import { ArrowLeft, Palette, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PanelNavItem, PanelTabId } from "./panelNavigation";
 
@@ -10,8 +10,44 @@ interface EventPanelShellProps {
   activeTab: PanelTabId;
   onSelectTab: (tab: PanelTabId) => void;
   onOpenModules: () => void;
+  onOpenStudio?: () => void;
   onBack: () => void;
   children: ReactNode;
+}
+
+function PanelTopbarActions({
+  primaryColor,
+  onOpenModules,
+  onOpenStudio,
+}: {
+  primaryColor: string;
+  onOpenModules: () => void;
+  onOpenStudio?: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {onOpenStudio && (
+        <button
+          type="button"
+          onClick={onOpenStudio}
+          data-testid="button-panel-open-studio"
+          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-[#C6C2B5] bg-white hover:bg-[#F4F3EE] text-xs font-bold text-[#0F2933] shrink-0 transition"
+        >
+          <Palette className="w-3.5 h-3.5 text-[#0D6E6E]" />
+          <span className="hidden sm:inline">Estúdio</span>
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onOpenModules}
+        data-testid="button-open-modules-sheet"
+        className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-[#C6C2B5] bg-white hover:bg-[#F4F3EE] text-xs font-bold text-[#0F2933] shrink-0 transition"
+      >
+        <Zap className="w-3.5 h-3.5" style={{ color: primaryColor }} />
+        <span>Módulos</span>
+      </button>
+    </div>
+  );
 }
 
 function PanelTopbar({
@@ -20,18 +56,20 @@ function PanelTopbar({
   primaryColor,
   onBack,
   onOpenModules,
+  onOpenStudio,
 }: {
   title: string;
   activeModuleCount: number;
   primaryColor: string;
   onBack: () => void;
   onOpenModules: () => void;
+  onOpenStudio?: () => void;
 }) {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#DFDDD3] safe-top">
       <div className="px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <button type="button" onClick={onBack} aria-label="Voltar ao Hub" className="w-10 h-10 rounded-xl border border-[#DFDDD3] bg-white flex items-center justify-center shrink-0">
+          <button type="button" onClick={onBack} aria-label="Voltar ao Hub" className="w-10 h-10 rounded-xl border border-[#DFDDD3] bg-white hover:bg-[#F4F3EE] flex items-center justify-center shrink-0 transition">
             <ArrowLeft className="w-4 h-4 text-[#0F2933]" />
           </button>
           <div className="min-w-0">
@@ -41,15 +79,7 @@ function PanelTopbar({
             </span>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onOpenModules}
-          data-testid="button-open-modules-sheet"
-          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-[#C6C2B5] bg-white hover:bg-[#F4F3EE] text-xs font-bold text-[#0F2933] shrink-0"
-        >
-          <Zap className="w-3.5 h-3.5" style={{ color: primaryColor }} />
-          <span>Módulos</span>
-        </button>
+        <PanelTopbarActions primaryColor={primaryColor} onOpenModules={onOpenModules} onOpenStudio={onOpenStudio} />
       </div>
     </header>
   );
@@ -103,10 +133,10 @@ function PanelBottomNav({ activeTab, primaryColor, onSelectTab, onOpenModules }:
   );
 }
 
-export function EventPanelShell({ title, activeModuleCount, primaryColor, navItems, activeTab, onSelectTab, onOpenModules, onBack, children }: EventPanelShellProps) {
+export function EventPanelShell({ title, activeModuleCount, primaryColor, navItems, activeTab, onSelectTab, onOpenModules, onOpenStudio, onBack, children }: EventPanelShellProps) {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F3EE] text-[#0F2933] font-sans">
-      <PanelTopbar title={title} activeModuleCount={activeModuleCount} primaryColor={primaryColor} onBack={onBack} onOpenModules={onOpenModules} />
+      <PanelTopbar title={title} activeModuleCount={activeModuleCount} primaryColor={primaryColor} onBack={onBack} onOpenModules={onOpenModules} onOpenStudio={onOpenStudio} />
       <PanelMobileTabs navItems={navItems} activeTab={activeTab} primaryColor={primaryColor} onSelectTab={onSelectTab} />
       <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:flex flex-col gap-1 bg-white border-r border-[#DFDDD3] p-3">
@@ -127,6 +157,23 @@ export function EventPanelShell({ title, activeModuleCount, primaryColor, navIte
               </button>
             );
           })}
+          {onOpenStudio && (
+            <>
+              <div className="h-px bg-[#DFDDD3] my-2" />
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71858E] px-3 pb-1">
+                Personalização
+              </div>
+              <button
+                type="button"
+                onClick={onOpenStudio}
+                data-testid="panel-sidebar-studio"
+                className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-bold text-[#4E636C] hover:bg-[#F4F3EE] hover:text-[#0F2933] inline-flex items-center gap-2 transition"
+              >
+                <Palette className="w-3.5 h-3.5 text-[#0D6E6E] shrink-0" />
+                <span>Estúdio Visual</span>
+              </button>
+            </>
+          )}
         </aside>
         <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 pb-24 lg:pb-10">
           {children}

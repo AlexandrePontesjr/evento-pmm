@@ -1,4 +1,4 @@
-import { Camera, Gift, Images, Palette, Smartphone, Sparkles, Type, UserCheck, Users, Volume2 } from "lucide-react";
+import { Gift, LayoutDashboard, Palette, Smartphone, Sparkles, Type, UserCheck, Users, Volume2 } from "lucide-react";
 import type { StudioTab } from "./useThemeStudioState";
 
 interface RailItem {
@@ -18,80 +18,110 @@ function getRailItems(prizesCount: number, participantsCount: number): RailItem[
   ];
 }
 
-function DesktopStudioRail({
-  tab, items, slug, avatarsCount, onSelectTab, onNavigate,
+function StudioSidebarShortcuts({
+  slug, avatarsCount, onNavigate,
 }: {
-  tab: StudioTab;
-  items: RailItem[];
   slug: string;
+  avatarsCount: number;
+  onNavigate: (path: string) => void;
+}) {
+  const rowCls = "w-full min-h-[40px] px-3 rounded-xl flex items-center justify-between gap-2 text-left text-xs font-bold text-[#4E636C] hover:bg-[#F4F3EE] hover:text-[#0F2933] transition";
+  return (
+    <>
+      <div className="h-px bg-[#DFDDD3] my-2" />
+      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71858E] px-3 pb-1">
+        Gerenciamento & Atalhos
+      </div>
+      <button type="button" onClick={() => onNavigate(`/evento/${slug}/painel`)} data-testid="button-studio-open-panel" className={rowCls}>
+        <span className="flex items-center gap-2 min-w-0"><LayoutDashboard className="w-3.5 h-3.5 text-[#0D6E6E] shrink-0" /><span className="truncate">Painel do Evento</span></span>
+      </button>
+      <button type="button" onClick={() => onNavigate("/avatares")} data-testid="button-studio-manage-avatars" className={rowCls}>
+        <span className="flex items-center gap-2 min-w-0"><Sparkles className="w-3.5 h-3.5 text-[#0D6E6E] shrink-0" /><span className="truncate">Avatares 3D</span></span>
+        <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[#F4F3EE] text-[#4E636C]">{avatarsCount}</span>
+      </button>
+      <button type="button" onClick={() => onNavigate(`/evento/${slug}/controle`)} className={rowCls}>
+        <span className="flex items-center gap-2 min-w-0"><Smartphone className="w-3.5 h-3.5 shrink-0" /><span className="truncate">Controle Remoto</span></span>
+      </button>
+      <button type="button" onClick={() => onNavigate(`/evento/${slug}/participantes`)} data-testid="button-open-participants-control-rail" className={rowCls}>
+        <span className="flex items-center gap-2 min-w-0"><UserCheck className="w-3.5 h-3.5 text-[#0D6E6E] shrink-0" /><span className="truncate">Check-in / Lista</span></span>
+      </button>
+    </>
+  );
+}
+
+export function ThemeStudioSidebar(props: {
+  tab: StudioTab;
+  slug: string;
+  prizesCount: number;
+  participantsCount: number;
   avatarsCount: number;
   onSelectTab: (tab: StudioTab) => void;
   onNavigate: (path: string) => void;
 }) {
+  const items = getRailItems(props.prizesCount, props.participantsCount);
   return (
-    <aside className="hidden lg:grid sticky top-[76px] rounded-2xl border border-slate-200 bg-white shadow-sm p-3 gap-1">
-      <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-2.5 py-1">Configuração</div>
-      {items.map(({ id, label, icon: Icon, count }) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => onSelectTab(id)}
-          className={`flex items-center justify-between gap-2 w-full rounded-xl px-3 py-2.5 text-[13px] transition ${
-            tab === id ? "bg-[#eaf6f7] text-[#155c63] font-extrabold" : "text-slate-600 font-bold hover:bg-slate-100 hover:text-slate-900"
-          }`}
-        >
-          <span className="flex items-center gap-2 min-w-0">
-            <Icon className="w-4 h-4 shrink-0" />
-            <span className="truncate">{label}</span>
-          </span>
-          {count !== undefined && (
-            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${tab === id ? "bg-white text-[#155c63]" : "bg-slate-100 text-slate-700"}`}>
-              {count}
+    <aside className="hidden lg:flex flex-col gap-1 bg-white border-r border-[#DFDDD3] p-3">
+      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71858E] px-3 pt-1 pb-1">
+        Estúdio
+      </div>
+      {items.map(({ id, label, icon: Icon, count }) => {
+        const active = props.tab === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => props.onSelectTab(id)}
+            className={`w-full min-h-[42px] px-3 rounded-xl flex items-center justify-between gap-2 text-left text-xs font-bold transition ${
+              active ? "bg-[#E3F2F2] text-[#0D6E6E]" : "text-[#4E636C] hover:bg-[#F4F3EE]"
+            }`}
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{label}</span>
             </span>
-          )}
-        </button>
-      ))}
-      <div className="h-px bg-slate-200 my-1.5" />
-      <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-2.5 py-1">Atalhos</div>
-      <button type="button" onClick={() => onNavigate("/avatares")} data-testid="button-studio-manage-avatars" className="flex items-center justify-between gap-2 w-full rounded-xl px-3 py-2 text-[13px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-        <span className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-[#1e7880]" />Avatares 3D</span>
-        <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">{avatarsCount}</span>
-      </button>
-      <button type="button" onClick={() => onNavigate(`/evento/${slug}/controle`)} className="flex items-center gap-2 w-full rounded-xl px-3 py-2 text-[13px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-        <Smartphone className="w-4 h-4" />Controle
-      </button>
-      <button type="button" onClick={() => onNavigate(`/evento/${slug}/participantes`)} data-testid="button-open-participants-control-rail" className="flex items-center gap-2 w-full rounded-xl px-3 py-2 text-[13px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-        <UserCheck className="w-4 h-4 text-[#1e7880]" />Check-in / Lista
-      </button>
+            {count !== undefined && (
+              <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full ${active ? "bg-white text-[#0D6E6E]" : "bg-[#F4F3EE] text-[#4E636C]"}`}>
+                {count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+      <StudioSidebarShortcuts slug={props.slug} avatarsCount={props.avatarsCount} onNavigate={props.onNavigate} />
     </aside>
   );
 }
 
-function MobileStudioRail({
-  tab, items, onSelectTab,
+export function ThemeStudioMobileTabs({
+  tab, prizesCount, participantsCount, onSelectTab,
 }: {
   tab: StudioTab;
-  items: RailItem[];
+  prizesCount: number;
+  participantsCount: number;
   onSelectTab: (tab: StudioTab) => void;
 }) {
+  const items = getRailItems(prizesCount, participantsCount);
   return (
-    <nav className="flex lg:hidden gap-2 overflow-x-auto no-scrollbar pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
-      {items.map(({ id, label, icon: Icon, count }) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => onSelectTab(id)}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 border transition ${
-            tab === id
-              ? "bg-[#1e7880] border-[#1e7880] text-white shadow-sm"
-              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-          }`}
-        >
-          <Icon className="w-3.5 h-3.5 shrink-0" />
-          <span>{label}</span>
-          {count !== undefined && <span className="opacity-80">({count})</span>}
-        </button>
-      ))}
+    <nav className="lg:hidden flex gap-1.5 px-3.5 py-2 bg-white border-b border-[#DFDDD3] overflow-x-auto no-scrollbar">
+      {items.map(({ id, label, icon: Icon, count }) => {
+        const active = tab === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onSelectTab(id)}
+            className={`shrink-0 min-h-[38px] px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition ${
+              active
+                ? "bg-[#E3F2F2] border-[#0D6E6E] text-[#0D6E6E]"
+                : "bg-[#F4F3EE] border-[#DFDDD3] text-[#4E636C]"
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5 shrink-0" />
+            <span>{label}</span>
+            {count !== undefined && <span className="opacity-80">({count})</span>}
+          </button>
+        );
+      })}
     </nav>
   );
 }
@@ -105,18 +135,10 @@ export function ThemeStudioRail(props: {
   onSelectTab: (tab: StudioTab) => void;
   onNavigate: (path: string) => void;
 }) {
-  const items = getRailItems(props.prizesCount, props.participantsCount);
   return (
     <>
-      <MobileStudioRail tab={props.tab} items={items} onSelectTab={props.onSelectTab} />
-      <DesktopStudioRail
-        tab={props.tab}
-        items={items}
-        slug={props.slug}
-        avatarsCount={props.avatarsCount}
-        onSelectTab={props.onSelectTab}
-        onNavigate={props.onNavigate}
-      />
+      <ThemeStudioMobileTabs tab={props.tab} prizesCount={props.prizesCount} participantsCount={props.participantsCount} onSelectTab={props.onSelectTab} />
+      <ThemeStudioSidebar {...props} />
     </>
   );
 }

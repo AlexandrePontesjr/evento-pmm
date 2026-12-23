@@ -40,7 +40,7 @@ export const TIER_LABEL: Record<PrizeTier, string> = {
 };
 
 export const TIER_BADGE_CLASS: Record<PrizeTier, string> = {
-  standard: "bg-slate-100 text-slate-700",
-  special: "bg-teal-100 text-teal-800",
-  master: "bg-amber-100 text-amber-800",
+  standard: "bg-[#F4F3EE] text-[#4E636C]",
+  special: "bg-[#E3F2F2] text-[#0D6E6E]",
+  master: "bg-[#FBF1E4] text-[#9C5A12]",
 };

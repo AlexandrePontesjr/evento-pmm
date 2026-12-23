@@ -20,13 +20,13 @@ import { useAvatarCreationFlow } from "@/components/avatars/useAvatarCreationFlo
 function StudioSkeleton() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_325px] xl:grid-cols-[270px_minmax(0,1fr)_340px] gap-4 sm:gap-5 items-start">
-      <div className="rounded-[18px] bg-white border border-slate-200 p-4 space-y-2.5 animate-pulse">
-        <div className="h-4 w-28 rounded bg-slate-200" />
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-14 rounded-[13px] bg-slate-100" />)}
+      <div className="rounded-2xl bg-white border border-[#DFDDD3] p-4 space-y-2.5 animate-pulse">
+        <div className="h-4 w-28 rounded bg-[#EAE8E0]" />
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-14 rounded-xl bg-[#F4F3EE]" />)}
       </div>
-      <div className="rounded-[22px] bg-slate-900/90 min-h-[490px] p-5 animate-pulse" />
+      <div className="rounded-2xl bg-[#0F2933]/90 min-h-[490px] p-5 animate-pulse" />
       <div className="grid gap-3.5">
-        {[0, 1, 2].map((i) => <div key={i} className="rounded-[18px] bg-white border border-slate-200 p-4 h-28 animate-pulse" />)}
+        {[0, 1, 2].map((i) => <div key={i} className="rounded-2xl bg-white border border-[#DFDDD3] p-4 h-28 animate-pulse" />)}
       </div>
     </div>
   );
@@ -34,16 +34,16 @@ function StudioSkeleton() {
 
 function PendingIntegrationsBanner({ capabilities, onOpenSettings }: { capabilities: AvatarCapabilities; onOpenSettings: () => void }) {
   return (
-    <div data-testid="avatars-config-notice" className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-start gap-2.5 text-xs text-slate-600 min-w-0">
-        <AlertCircle className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+    <div data-testid="avatars-config-notice" className="rounded-2xl border border-[#DFDDD3] bg-white px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-start gap-2.5 text-xs text-[#4E636C] min-w-0">
+        <AlertCircle className="w-4 h-4 text-[#71858E] shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <span className="font-bold text-slate-900">Integrações para criação por foto:</span>{" "}
+          <span className="font-bold text-[#0F2933]">Integrações para criação por foto:</span>{" "}
           Google IA ({capabilities.geminiConfigured ? "ativo" : "pendente"}) · Tripo 3D/Rig (
           {capabilities.tripoConfigured ? "ativo" : "pendente"}) · Upload <code className="font-mono">.glb</code> já disponível.
         </div>
       </div>
-      <button type="button" onClick={onOpenSettings} data-testid="button-avatars-open-settings" className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs font-bold text-white transition shrink-0">
+      <button type="button" onClick={onOpenSettings} data-testid="button-avatars-open-settings" className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2933] hover:bg-[#193b47] px-3.5 py-2 text-xs font-bold text-white transition shrink-0">
         <Settings className="w-3.5 h-3.5" />
         Abrir Configurações
       </button>
@@ -53,12 +53,12 @@ function PendingIntegrationsBanner({ capabilities, onOpenSettings }: { capabilit
 
 function ActiveJobPill({ progress, stageMessage, onReopen }: { progress: number; stageMessage: string; onReopen: () => void }) {
   return (
-    <div className="rounded-2xl border border-[#1e7880]/30 bg-[#e6f5f6] px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-[#155c63]">
+    <div className="rounded-2xl border border-[#C0E0E0] bg-[#E3F2F2] px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-[#0D6E6E]">
       <span className="inline-flex items-center gap-2 font-bold min-w-0 truncate">
         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
         <span className="truncate">Gerando avatar 3D ({progress}%): {stageMessage || "Em andamento..."}</span>
       </span>
-      <button type="button" onClick={onReopen} className="rounded-lg bg-[#1e7880] hover:bg-[#155c63] text-white px-3 py-1.5 text-[11px] font-bold shrink-0 transition">
+      <button type="button" onClick={onReopen} className="rounded-lg bg-[#0D6E6E] hover:bg-[#095454] text-white px-3 py-1.5 text-[11px] font-bold shrink-0 transition">
         Acompanhar
       </button>
     </div>
@@ -202,7 +202,7 @@ export default function AvatarsPage() {
   const hasPendingIntegration = studio.capabilities !== null && (!studio.capabilities.geminiConfigured || !studio.capabilities.tripoConfigured);
 
   const headerButton = (
-    <button type="button" onClick={() => setCreateModalOpen(true)} data-testid="button-open-create-avatar" className="inline-flex items-center gap-1.5 rounded-xl bg-[#1e7880] hover:bg-[#155c63] px-3.5 py-2 min-h-[38px] sm:min-h-[40px] text-xs font-bold text-white shadow-sm transition active:scale-[0.98]">
+    <button type="button" onClick={() => setCreateModalOpen(true)} data-testid="button-open-create-avatar" className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D6E6E] hover:bg-[#095454] px-3.5 py-2 min-h-[38px] sm:min-h-[40px] text-xs font-bold text-white shadow-sm transition active:scale-[0.98]">
       <Plus className="w-3.5 h-3.5 shrink-0" />
       <span>Novo Avatar</span>
     </button>

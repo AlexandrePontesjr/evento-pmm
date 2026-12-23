@@ -27,10 +27,10 @@ interface AvatarVoiceCardProps {
 function VoiceFormButtons({ saving, onCancel, onSave }: { saving: boolean; onCancel: () => void; onSave: () => void }) {
   return (
     <div className="flex justify-end gap-1.5 pt-0.5">
-      <button type="button" onClick={onCancel} className="rounded-[10px] border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-[11.5px] font-bold text-slate-700 transition">
+      <button type="button" onClick={onCancel} className="rounded-[10px] border border-[#C6C2B5] bg-white hover:bg-[#F4F3EE] px-3 py-1.5 text-[11.5px] font-bold text-[#4E636C] transition">
         Cancelar
       </button>
-      <button type="button" onClick={onSave} disabled={saving} data-testid="button-save-avatar-voice" className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#1e7880] hover:bg-[#155c63] px-3 py-1.5 text-[11.5px] font-bold text-white transition disabled:opacity-50">
+      <button type="button" onClick={onSave} disabled={saving} data-testid="button-save-avatar-voice" className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0D6E6E] hover:bg-[#095454] px-3 py-1.5 text-[11.5px] font-bold text-white transition disabled:opacity-50">
         {saving && <Loader2 className="w-3 h-3 animate-spin" />}
         Salvar voz
       </button>
@@ -53,7 +53,7 @@ function VoiceCardForm(props: {
   onSave: () => void;
 }) {
   return (
-    <div className="pt-2.5 border-t border-dashed border-slate-200 space-y-2.5">
+    <div className="pt-2.5 border-t border-dashed border-[#DFDDD3] space-y-2.5">
       <VoicePickerSelect
         label="Voz ElevenLabs"
         value={props.draftVoiceId}
@@ -70,8 +70,8 @@ function VoiceCardForm(props: {
       />
       {!props.isBuiltin && (
         <div className="space-y-1">
-          <label className="text-[11.5px] font-bold text-slate-700">Voz Base (Fallback)</label>
-          <select value={props.draftSlot} onChange={(e) => props.setDraftSlot(e.target.value as "default" | "secret" | "renato" | "beatriz")} className="w-full rounded-[10px] border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900">
+          <label className="text-[11.5px] font-bold text-[#4E636C]">Voz Base (Fallback)</label>
+          <select value={props.draftSlot} onChange={(e) => props.setDraftSlot(e.target.value as "default" | "secret" | "renato" | "beatriz")} className="w-full rounded-[10px] border border-[#C6C2B5] bg-white px-2.5 py-2 text-xs font-medium text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none">
             <option value="default">Botelhinho (ELEVENLABS_BOTELHINHO_ID)</option>
             <option value="secret">Secreta (Segunda Voz)</option>
             <option value="renato">RenatoJr (ELEVENLABS_RENATO_ID)</option>
@@ -145,24 +145,24 @@ export default function AvatarVoiceCard(props: AvatarVoiceCardProps) {
   return (
     <article
       data-testid="avatar-voice-card"
-      className={`rounded-[18px] bg-white border-[1.5px] p-4 shadow-sm grid gap-2.5 transition ${
-        props.isEditing ? "border-[#1e7880] shadow-[0_0_0_3px_rgba(30,120,128,0.12)]" : "border-slate-200/90"
+      className={`rounded-2xl bg-white border p-4 shadow-sm grid gap-2.5 transition ${
+        props.isEditing ? "border-[#0D6E6E] shadow-[0_0_0_3px_rgba(13,110,110,0.12)]" : "border-[#DFDDD3]"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-slate-900">
-          <Mic className="w-3.5 h-3.5 text-[#1e7880]" />
+        <h3 className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#0F2933]">
+          <Mic className="w-3.5 h-3.5 text-[#0D6E6E]" />
           Voz &amp; Locução
         </h3>
-        <button type="button" onClick={() => props.onToggleEdit(!props.isEditing)} data-testid="button-toggle-edit-voice" className="rounded-[10px] border border-[#1e7880]/30 bg-[#e6f5f6] hover:bg-[#d8eff1] px-3 py-1.5 text-[11.5px] font-bold text-[#155c63] transition">
+        <button type="button" onClick={() => props.onToggleEdit(!props.isEditing)} data-testid="button-toggle-edit-voice" className="rounded-[10px] border border-[#C0E0E0] bg-[#E3F2F2] hover:bg-[#d4ebeb] px-3 py-1.5 text-[11.5px] font-bold text-[#0D6E6E] transition">
           {props.isEditing ? "Fechar" : "Alterar"}
         </button>
       </div>
-      <div className="text-[12.5px] text-slate-500 leading-relaxed">
-        Voz atual: <strong className="text-slate-900">{summary.currentVoiceLabel}</strong>
+      <div className="text-[12.5px] text-[#4E636C] leading-relaxed">
+        Voz atual: <strong className="text-[#0F2933]">{summary.currentVoiceLabel}</strong>
         <br />
         {summary.isBuiltin ? "Perfil global: " : "Fallback: "}
-        <strong className="text-slate-900">{fallbackDisplay}</strong>
+        <strong className="text-[#0F2933]">{fallbackDisplay}</strong>
       </div>
       {props.isEditing && (
         <VoiceCardForm

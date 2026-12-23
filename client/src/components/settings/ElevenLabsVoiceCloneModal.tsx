@@ -287,10 +287,10 @@ export default function ElevenLabsVoiceCloneModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white border-slate-200 rounded-2xl max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="bg-white border-[#DFDDD3] rounded-2xl max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-slate-900">Clonar Nova Voz (Instant Voice Clone)</DialogTitle>
-          <DialogDescription className="text-slate-500">
+          <DialogTitle className="text-[#0F2933]">Clonar Nova Voz (Instant Voice Clone)</DialogTitle>
+          <DialogDescription className="text-[#4E636C]">
             Envie arquivos de áudio limpos ou grave pelo microfone (recomendado: 30s a 2 min sem ruído de fundo).
           </DialogDescription>
         </DialogHeader>
@@ -354,7 +354,7 @@ export default function ElevenLabsVoiceCloneModal({
               type="checkbox"
               checked={removeBackgroundNoise}
               onChange={(e) => setRemoveBackgroundNoise(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-[#1e7880]"
+              className="h-4 w-4 rounded border-slate-300 text-[#0D6E6E]"
             />
             Remover ruído de fundo automaticamente (recomendado para gravações em microfone)
           </label>
@@ -404,7 +404,7 @@ export default function ElevenLabsVoiceCloneModal({
                 onClick={() => fileInputRef.current?.click()}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm"
               >
-                <Upload className="w-3.5 h-3.5 text-[#1e7880]" />
+                <Upload className="w-3.5 h-3.5 text-[#0D6E6E]" />
                 Selecionar arquivos de áudio
               </button>
             </div>
@@ -435,7 +435,7 @@ export default function ElevenLabsVoiceCloneModal({
                   <button
                     type="button"
                     onClick={() => void handleStartRecording()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D6E6E] hover:bg-[#095454] px-3.5 py-2 text-xs font-semibold text-white"
                   >
                     <Mic className="w-3.5 h-3.5" />
                     Iniciar gravação
@@ -480,7 +480,7 @@ export default function ElevenLabsVoiceCloneModal({
                           }
                           className="rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
                         >
-                          {isPlaying ? <Square className="w-3 h-3 text-rose-600" /> : <Play className="w-3 h-3 text-[#1e7880]" />}
+                          {isPlaying ? <Square className="w-3 h-3 text-rose-600" /> : <Play className="w-3 h-3 text-[#0D6E6E]" />}
                         </button>
                         <button
                           type="button"
@@ -514,7 +514,7 @@ export default function ElevenLabsVoiceCloneModal({
             onClick={() => void handleSubmit()}
             disabled={submitting || isRecording}
             data-testid="button-submit-clone-voice"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-45"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D6E6E] hover:bg-[#095454] px-4 py-2 text-xs font-semibold text-white disabled:opacity-45"
           >
             {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Criar Voz Clonada

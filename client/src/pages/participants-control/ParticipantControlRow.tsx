@@ -69,8 +69,8 @@ function RowActions({ participant: p, busy, confirmMode, setConfirmMode, onToggl
         disabled={busy}
         onClick={() => (p.checkedIn ? setConfirmMode("undo") : onTogglePresence(p))}
         data-testid={`button-toggle-presence-${p.numero}`}
-        className={`inline-flex items-center justify-center gap-1 rounded-xl px-3 min-h-[42px] text-xs font-extrabold border transition active:scale-[0.97] disabled:opacity-50 ${
-          p.checkedIn ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200" : "bg-[#1e7880] hover:bg-[#155c63] text-white border-[#1e7880] shadow-sm"
+        className={`inline-flex items-center justify-center gap-1 rounded-xl px-3 min-h-[42px] text-xs font-bold border transition active:scale-[0.97] disabled:opacity-50 ${
+          p.checkedIn ? "bg-[#E5F4EE] hover:bg-emerald-100 text-[#177E5B] border-[#B6E2D1]" : "bg-[#0D6E6E] hover:bg-[#095454] text-white border-[#0D6E6E] shadow-sm"
         }`}
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : p.checkedIn ? <Check className="w-3.5 h-3.5" /> : null}
@@ -123,17 +123,17 @@ export function ParticipantControlRow({ participant: p, modules, busy, onToggleP
     <article
       data-testid={`control-participant-row-${p.numero}`}
       className={`rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-2.5 transition ${
-        p.checkedIn ? "bg-emerald-50/35 border-emerald-200/80" : "bg-white border-slate-200"
+        p.checkedIn ? "bg-emerald-50/35 border-[#B6E2D1]" : "bg-white border-[#DFDDD3]"
       }`}
     >
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-start gap-1.5">
-          <span className="text-[11px] font-mono font-extrabold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md shrink-0 mt-0.5">#{p.numero}</span>
-          <h3 className="text-[13.5px] sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 break-words">{p.nome}</h3>
+          <span className="text-[11px] font-mono font-bold text-[#4E636C] bg-[#F4F3EE] px-1.5 py-0.5 rounded-md shrink-0 mt-0.5">#{p.numero}</span>
+          <h3 className="text-[13.5px] sm:text-sm font-bold text-[#0F2933] leading-snug line-clamp-2 break-words">{p.nome}</h3>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500 pl-0.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-[#71858E] pl-0.5">
           <span className="truncate max-w-full">{meta}</span>
-          {p.peso > 1 && <span className="text-[#155c63] font-bold">peso {p.peso}</span>}
+          {p.peso > 1 && <span className="text-[#0D6E6E] font-bold">peso {p.peso}</span>}
           {p.checkedIn && p.checkedInAt && <span className="text-emerald-700 font-bold">· {formatCheckinTime(p.checkedInAt)}</span>}
         </div>
         {tags.length > 0 && (

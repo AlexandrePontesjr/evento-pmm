@@ -35,10 +35,10 @@ function buildGroupedPrizes(campaign: PublicCampaign) {
 
 function OperatorEmptyState({ message, onBack }: { message: string; onBack: () => void }) {
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-[#f8fafc] to-[#eef3f5] text-slate-900 flex flex-col items-center justify-center gap-4 p-6">
-      <div className="w-full max-w-sm rounded-3xl bg-white border border-[#dbe4e8] p-6 text-center shadow-sm space-y-4">
-        <p className="font-extrabold text-slate-900">{message}</p>
-        <button type="button" onClick={onBack} className="w-full rounded-xl bg-[#1e7880] hover:bg-[#155c63] text-white px-5 py-2.5 min-h-[44px] text-sm font-extrabold transition">
+    <div className="min-h-[100dvh] bg-[#F4F3EE] text-[#0F2933] flex flex-col items-center justify-center gap-4 p-6">
+      <div className="w-full max-w-sm rounded-2xl bg-white border border-[#DFDDD3] p-6 text-center shadow-sm space-y-4">
+        <p className="font-bold text-[#0F2933]">{message}</p>
+        <button type="button" onClick={onBack} className="w-full rounded-xl bg-[#0D6E6E] hover:bg-[#095454] text-white px-5 py-2.5 min-h-[44px] text-sm font-bold transition">
           Voltar ao Hub
         </button>
       </div>
@@ -84,7 +84,7 @@ export default function OperatorConsole() {
   });
 
   if (authLoading || loading) {
-    return <div className="min-h-[100dvh] bg-gradient-to-b from-[#f8fafc] to-[#eef3f5] text-slate-900 flex items-center justify-center p-6 font-bold">Conectando ao controle...</div>;
+    return <div className="min-h-[100dvh] bg-[#F4F3EE] text-[#0F2933] flex items-center justify-center p-6 font-bold">Conectando ao controle...</div>;
   }
   if (!authenticated) return <LoginPage />;
   if (!canOperate) return <OperatorEmptyState message="Acesso restrito a ADMIN e OPERADOR." onBack={() => setLocation("/")} />;
@@ -155,7 +155,7 @@ export default function OperatorConsole() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-[#f8fafc] to-[#eef3f5] text-slate-900 pb-24 safe-bottom">
+    <div className="min-h-[100dvh] bg-[#F4F3EE] text-[#0F2933] pb-24 safe-bottom">
       <OperatorHeader slug={slug} campaignName={campaign.name} status={status} connectedStages={runtime.connectedStages} onBack={() => setLocation(`/evento/${slug}`)} onLogout={() => void logout()} />
       <main className="max-w-[720px] mx-auto px-3.5 pt-3.5 space-y-3">
         <OperatorMetricsBar eligibleCount={eligible.length} checkedInCount={checkedInCount} confirmedCount={confirmedDraws.length} />
@@ -169,10 +169,10 @@ export default function OperatorConsole() {
         {lastConfirmed && (
           <LastWinnerCard lastConfirmed={lastConfirmed} showPrizeDisplay={showPrizeDisplay} disabled={isBusyAction || stageBusy} onMarkAbsent={() => setConfirmAbsentOpen(true)} />
         )}
-        <section ref={tabsRef} className="rounded-[18px] bg-white border border-[#dbe4e8] shadow-sm overflow-hidden">
-          <div className="grid grid-cols-3 gap-1 p-1.5 bg-[#eef3f5] border-b border-[#dbe4e8]" role="tablist">
+        <section ref={tabsRef} className="rounded-2xl bg-white border border-[#DFDDD3] shadow-sm overflow-hidden">
+          <div className="grid grid-cols-3 gap-1 p-1.5 bg-[#F4F3EE] border-b border-[#DFDDD3]" role="tablist">
             {(["prizes", "stage", "voice"] as const).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={activeTab === t} onClick={() => setActiveTab(t)} className={`min-h-[44px] rounded-xl text-xs font-extrabold transition ${activeTab === t ? "bg-white text-[#155c63] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
+              <button key={t} type="button" role="tab" aria-selected={activeTab === t} onClick={() => setActiveTab(t)} className={`min-h-[44px] rounded-xl text-xs font-bold transition ${activeTab === t ? "bg-white text-[#0D6E6E] shadow-sm" : "text-[#4E636C] hover:text-[#0F2933]"}`}>
                 {t === "prizes" ? "Prêmios" : t === "stage" ? "Telão & Voz" : "Locução"}
               </button>
             ))}

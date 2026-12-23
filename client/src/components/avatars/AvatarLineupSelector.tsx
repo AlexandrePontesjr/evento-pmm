@@ -50,17 +50,17 @@ function LineupModeToolbar({
   variant: "minimal" | "studio";
   onChange: (next: AvatarLineupSelection) => void;
 }) {
-  const activeClass = variant === "studio" ? "bg-[#1e7880] text-white border-[#1e7880]" : "bg-slate-900 text-white border-slate-900";
-  const idleClass = "bg-white text-slate-700 border-slate-200 hover:bg-slate-50";
+  const activeClass = variant === "studio" ? "bg-[#0D6E6E] text-white border-[#0D6E6E]" : "bg-[#0F2933] text-white border-[#0F2933]";
+  const idleClass = "bg-white text-[#4E636C] border-[#C6C2B5] hover:bg-[#F4F3EE]";
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 gap-1">
+      <div className="inline-flex rounded-xl border border-[#DFDDD3] bg-[#F4F3EE] p-1 gap-1">
         <button
           type="button"
           onClick={() => onChange({ selectedIds: allAvatars.length > 0 ? [allAvatars[0].id] : ["default"], drawsPerAvatar, enabled: true })}
           data-testid="button-lineup-enable"
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition border ${enabled ? activeClass : "border-transparent text-slate-600 hover:text-slate-900"}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition border ${enabled ? activeClass : "border-transparent text-[#4E636C] hover:text-[#0F2933]"}`}
         >
           <Sparkles className="w-3.5 h-3.5" />
           Com avatares no palco
@@ -69,7 +69,7 @@ function LineupModeToolbar({
           type="button"
           onClick={() => onChange({ selectedIds: [], drawsPerAvatar, enabled: false })}
           data-testid="button-lineup-disable"
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition border ${!enabled ? activeClass : "border-transparent text-slate-600 hover:text-slate-900"}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition border ${!enabled ? activeClass : "border-transparent text-[#4E636C] hover:text-[#0F2933]"}`}
         >
           <EyeOff className="w-3.5 h-3.5" />
           Sem mascote 3D
@@ -165,24 +165,24 @@ function AvatarLineupCard({
   onPreview?: () => void;
 }) {
   const isSelected = orderIndex >= 0;
-  const activeBorder = isStudio ? "border-[#1e7880] bg-[#eef9f8]/70 ring-1 ring-[#1e7880]/25" : "border-slate-900 bg-slate-50 ring-1 ring-slate-900/10";
-  const accentFill = isStudio ? "bg-[#1e7880] text-white" : "bg-slate-900 text-white";
+  const activeBorder = isStudio ? "border-[#0D6E6E] bg-[#E3F2F2]/70 ring-1 ring-[#0D6E6E]/25" : "border-[#0F2933] bg-[#F4F3EE] ring-1 ring-[#0F2933]/10";
+  const accentFill = isStudio ? "bg-[#0D6E6E] text-white" : "bg-[#0F2933] text-white";
 
   return (
-    <div data-testid={`lineup-card-${avatar.id}`} className={`rounded-xl border p-3 transition flex flex-col justify-between gap-2.5 ${isSelected ? activeBorder : "border-slate-200 bg-white hover:border-slate-300"}`}>
+    <div data-testid={`lineup-card-${avatar.id}`} className={`rounded-xl border p-3 transition flex flex-col justify-between gap-2.5 ${isSelected ? activeBorder : "border-[#DFDDD3] bg-white hover:border-[#C6C2B5]"}`}>
       <div className="flex items-start justify-between gap-2">
         <button type="button" onClick={onToggle} data-testid={`toggle-lineup-avatar-${avatar.id}`} className="flex items-center gap-2.5 min-w-0 text-left flex-1">
           <AvatarCardThumb avatar={avatar} />
           <div className="min-w-0">
-            <div className="text-sm font-bold text-slate-900 truncate">{avatar.displayName}</div>
-            <div className="text-[11px] font-medium text-slate-500 truncate">{badge}</div>
+            <div className="text-sm font-bold text-[#0F2933] truncate">{avatar.displayName}</div>
+            <div className="text-[11px] font-medium text-[#71858E] truncate">{badge}</div>
           </div>
         </button>
         <button
           type="button"
           onClick={onToggle}
           aria-label={isSelected ? `Remover ${avatar.displayName}` : `Incluir ${avatar.displayName}`}
-          className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 transition ${isSelected ? accentFill : "border border-slate-300 bg-white text-slate-400 hover:text-slate-700"}`}
+          className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 transition ${isSelected ? accentFill : "border border-[#C6C2B5] bg-white text-[#71858E] hover:text-[#0F2933]"}`}
         >
           {isSelected ? (totalSelected > 1 ? `#${orderIndex + 1}` : <Check className="w-3.5 h-3.5" />) : "+"}
         </button>
@@ -204,33 +204,33 @@ function RotationSummaryBar({
   if (selectedAvatars.length === 0) return null;
   if (selectedAvatars.length === 1) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5 text-xs font-semibold text-slate-700">
-        Avatar fixo no palco durante todo o sorteio: <span className="font-extrabold text-slate-900">{selectedAvatars[0].displayName}</span>
+      <div className="rounded-xl border border-[#DFDDD3] bg-[#F4F3EE] px-3.5 py-2.5 text-xs font-semibold text-[#4E636C]">
+        Avatar fixo no palco durante todo o sorteio: <span className="font-extrabold text-[#0F2933]">{selectedAvatars[0].displayName}</span>
       </div>
     );
   }
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 space-y-2.5">
+    <div className="rounded-xl border border-[#DFDDD3] bg-[#F4F3EE] p-3.5 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700">
-          <Repeat2 className="w-4 h-4 text-slate-500" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F2933]">
+          <Repeat2 className="w-4 h-4 text-[#0D6E6E]" />
           Trocar de avatar automaticamente a cada:
         </div>
         <div className="inline-flex items-center gap-1.5">
-          <button type="button" onClick={() => onChangeDraws(Math.max(1, drawsPerAvatar - 1))} aria-label="Diminuir sorteios por avatar" className="w-7 h-7 rounded-lg border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-100">
+          <button type="button" onClick={() => onChangeDraws(Math.max(1, drawsPerAvatar - 1))} aria-label="Diminuir sorteios por avatar" className="w-7 h-7 rounded-lg border border-[#C6C2B5] bg-white flex items-center justify-center text-[#0F2933] hover:bg-[#EAE8E0]">
             <Minus className="w-3.5 h-3.5" />
           </button>
-          <input type="number" min={1} max={20} value={drawsPerAvatar} onChange={(e) => onChangeDraws(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} data-testid="input-draws-per-avatar" className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-xs font-extrabold text-slate-900 tabular-nums" />
-          <button type="button" onClick={() => onChangeDraws(Math.min(20, drawsPerAvatar + 1))} aria-label="Aumentar sorteios por avatar" className="w-7 h-7 rounded-lg border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-100">
+          <input type="number" min={1} max={20} value={drawsPerAvatar} onChange={(e) => onChangeDraws(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} data-testid="input-draws-per-avatar" className="w-14 rounded-lg border border-[#C6C2B5] bg-white px-2 py-1 text-center text-xs font-extrabold text-[#0F2933] tabular-nums" />
+          <button type="button" onClick={() => onChangeDraws(Math.min(20, drawsPerAvatar + 1))} aria-label="Aumentar sorteios por avatar" className="w-7 h-7 rounded-lg border border-[#C6C2B5] bg-white flex items-center justify-center text-[#0F2933] hover:bg-[#EAE8E0]">
             <Plus className="w-3.5 h-3.5" />
           </button>
-          <span className="text-xs font-semibold text-slate-500">sorteio(s)</span>
+          <span className="text-xs font-semibold text-[#4E636C]">sorteio(s)</span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-700">
+      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-[#0F2933]">
         {selectedAvatars.map((av, idx) => (
-          <span key={av.id} className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2 py-1">
-            <span className="text-slate-400">{idx + 1}.</span>
+          <span key={av.id} className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#DFDDD3] px-2 py-1">
+            <span className="text-[#71858E]">{idx + 1}.</span>
             <span>{av.displayName}</span>
           </span>
         ))}
@@ -270,7 +270,7 @@ export default function AvatarLineupSelector({
           <RotationSummaryBar selectedAvatars={validIds.map((id) => byId.get(id)!)} drawsPerAvatar={drawsPerAvatar} onChangeDraws={(next) => onChange({ selectedIds: validIds, drawsPerAvatar: next, enabled: true })} />
         </>
       ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3.5 text-xs font-medium text-slate-600">
+        <div className="rounded-xl border border-dashed border-[#C6C2B5] bg-[#F4F3EE]/70 p-3.5 text-xs font-medium text-[#4E636C]">
           Nenhum avatar 3D será exibido no palco deste sorteio (modo institucional).
         </div>
       )}

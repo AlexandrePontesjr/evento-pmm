@@ -55,23 +55,23 @@ export default function AvatarModelActionsCard({
   return (
     <article
       data-testid="avatar-model-actions-card"
-      className="rounded-[18px] bg-white border-[1.5px] border-slate-200/90 p-4 shadow-sm grid gap-3"
+      className="rounded-2xl bg-white border border-[#DFDDD3] p-4 shadow-sm grid gap-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-slate-900">
-          <Box className="w-3.5 h-3.5 text-[#1e7880]" />
+        <h3 className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#0F2933]">
+          <Box className="w-3.5 h-3.5 text-[#0D6E6E]" />
           Modelo &amp; Ações
         </h3>
       </div>
-      <div className="text-[12.5px] text-slate-500 leading-relaxed">
-        Origem: <strong className="text-slate-900">{meta.origin}</strong> · {meta.compatibility}
+      <div className="text-[12.5px] text-[#4E636C] leading-relaxed">
+        Origem: <strong className="text-[#0F2933]">{meta.origin}</strong> · {meta.compatibility}
       </div>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={onCreateAnother}
           data-testid="button-card-create-avatar"
-          className="inline-flex items-center gap-1.5 rounded-[10px] border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-[11.5px] font-bold text-slate-900 transition"
+          className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#C6C2B5] bg-white hover:bg-[#F4F3EE] px-3 py-2 text-[11.5px] font-bold text-[#0F2933] transition"
         >
           <Plus className="w-3.5 h-3.5" />
           Criar outro
@@ -82,7 +82,7 @@ export default function AvatarModelActionsCard({
             onClick={() => void handleDelete()}
             disabled={deleting}
             data-testid="button-delete-avatar"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-2 text-[11.5px] font-bold text-rose-600 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-rose-200 bg-[#FCEBEC] hover:bg-rose-100 px-3 py-2 text-[11.5px] font-bold text-[#C23640] transition disabled:opacity-50"
           >
             {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
             Remover

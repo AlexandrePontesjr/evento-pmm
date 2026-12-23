@@ -28,34 +28,34 @@ function PrizeQuickAddCard({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-100/90 border border-slate-200">
+      <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-[#F4F3EE] border border-[#DFDDD3]">
         <input
           value={itemActions.prizeTitle}
           onChange={(e) => itemActions.setPrizeTitle(e.target.value)}
           placeholder="Nome do prêmio (ex: TV 50'', Kit Café)"
           data-testid="input-prize-title"
-          className="flex-1 min-w-[180px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900"
+          className="flex-1 min-w-[180px] rounded-xl border border-[#C6C2B5] bg-white px-3 py-2 text-xs font-bold text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none"
         />
-        <select value={itemActions.prizeGroupId} onChange={(e) => handleGroupChange(e.target.value)} data-testid="select-prize-group" className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-900">
+        <select value={itemActions.prizeGroupId} onChange={(e) => handleGroupChange(e.target.value)} data-testid="select-prize-group" className="rounded-xl border border-[#C6C2B5] bg-white px-2.5 py-2 text-xs font-bold text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none">
           <option value="">Sem grupo</option>
           {orderedGroups.map((g) => (<option key={g.id} value={g.id}>{g.name}</option>))}
         </select>
-        <input type="number" min={1} max={500} value={itemActions.prizeQty} onChange={(e) => itemActions.setPrizeQty(Number(e.target.value) || 1)} className="w-16 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-900" />
-        <button type="button" onClick={() => void itemActions.handleAddPrize()} disabled={!itemActions.prizeTitle.trim()} data-testid="button-add-prize" className="inline-flex items-center gap-1 rounded-xl bg-[#1e7880] hover:bg-[#155c63] text-white px-4 py-2 text-xs font-extrabold disabled:opacity-50">
+        <input type="number" min={1} max={500} value={itemActions.prizeQty} onChange={(e) => itemActions.setPrizeQty(Number(e.target.value) || 1)} className="w-16 rounded-xl border border-[#C6C2B5] bg-white px-2.5 py-2 text-xs font-bold text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none" />
+        <button type="button" onClick={() => void itemActions.handleAddPrize()} disabled={!itemActions.prizeTitle.trim()} data-testid="button-add-prize" className="inline-flex items-center gap-1 rounded-xl bg-[#0D6E6E] hover:bg-[#095454] text-white px-4 py-2 text-xs font-bold disabled:opacity-50 transition">
           <Plus className="w-3.5 h-3.5" />Adicionar
         </button>
       </div>
-      <details className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3">
-        <summary className="cursor-pointer text-xs font-extrabold text-[#155c63]">Mais opções (descrição, suspense, patrocinador, setor)</summary>
+      <details className="rounded-xl border border-dashed border-[#C6C2B5] bg-[#F4F3EE]/70 p-3">
+        <summary className="cursor-pointer text-xs font-extrabold text-[#0D6E6E]">Mais opções (descrição, suspense, patrocinador, setor)</summary>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3">
-          <input value={itemActions.prizeDesc} onChange={(e) => itemActions.setPrizeDesc(e.target.value)} placeholder="Descrição opcional" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />
-          <select value={itemActions.prizeTier} onChange={(e) => itemActions.setPrizeTier(e.target.value as PrizeTier)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900">
+          <input value={itemActions.prizeDesc} onChange={(e) => itemActions.setPrizeDesc(e.target.value)} placeholder="Descrição opcional" className="rounded-xl border border-[#C6C2B5] bg-white px-3 py-2 text-xs font-semibold text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none" />
+          <select value={itemActions.prizeTier} onChange={(e) => itemActions.setPrizeTier(e.target.value as PrizeTier)} className="rounded-xl border border-[#C6C2B5] bg-white px-3 py-2 text-xs font-semibold text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none">
             <option value="standard">Padrão</option>
             <option value="special">Especial (+suspense)</option>
             <option value="master">Master (Grande Prêmio)</option>
           </select>
-          <input value={itemActions.prizeSponsor} onChange={(e) => itemActions.setPrizeSponsor(e.target.value)} placeholder="Patrocinador (opcional)" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />
-          <input value={itemActions.prizeSector} onChange={(e) => itemActions.setPrizeSector(e.target.value)} placeholder="Restringir a setor (opcional)" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />
+          <input value={itemActions.prizeSponsor} onChange={(e) => itemActions.setPrizeSponsor(e.target.value)} placeholder="Patrocinador (opcional)" className="rounded-xl border border-[#C6C2B5] bg-white px-3 py-2 text-xs font-semibold text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none" />
+          <input value={itemActions.prizeSector} onChange={(e) => itemActions.setPrizeSector(e.target.value)} placeholder="Restringir a setor (opcional)" className="rounded-xl border border-[#C6C2B5] bg-white px-3 py-2 text-xs font-semibold text-[#0F2933] focus:border-[#0D6E6E] focus:outline-none" />
         </div>
       </details>
     </div>
@@ -77,17 +77,18 @@ function PrizeStudioHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 className="text-lg font-extrabold text-slate-900">Prêmios ({prizesCount})</h2>
-        <p className="text-xs text-slate-500">{totalUnits} unidade(s) no total · adição rápida em uma linha.</p>
+        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0D6E6E]">Estúdio · Premiação</span>
+        <h2 className="text-xl font-bold text-[#0F2933] leading-tight">Prêmios ({prizesCount})</h2>
+        <p className="text-xs text-[#4E636C]">{totalUnits} unidade(s) no total · adição rápida em uma linha.</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onToggleGroups} className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition ${showGroups ? "border-[#1e7880] bg-[#eaf6f7] text-[#155c63]" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+        <button type="button" onClick={onToggleGroups} className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${showGroups ? "border-[#0D6E6E] bg-[#E3F2F2] text-[#0D6E6E]" : "border-[#C6C2B5] bg-white text-[#0F2933] hover:bg-[#F4F3EE]"}`}>
           <Layers className="w-3.5 h-3.5" />Grupos ({groupsCount})
         </button>
-        <button type="button" onClick={onOpenCsvPicker} data-testid="button-import-prizes-csv" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 px-3 py-1.5 text-xs font-extrabold transition">
-          <Upload className="w-3.5 h-3.5 text-[#1e7880]" />Importar CSV
+        <button type="button" onClick={onOpenCsvPicker} data-testid="button-import-prizes-csv" className="inline-flex items-center gap-1.5 rounded-xl border border-[#C6C2B5] bg-white text-[#0F2933] hover:bg-[#F4F3EE] px-3 py-1.5 text-xs font-bold transition">
+          <Upload className="w-3.5 h-3.5 text-[#0D6E6E]" />Importar CSV
         </button>
-        <button type="button" onClick={onToggleBulk} className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition ${showBulk ? "border-[#1e7880] bg-[#eaf6f7] text-[#155c63]" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+        <button type="button" onClick={onToggleBulk} className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${showBulk ? "border-[#0D6E6E] bg-[#E3F2F2] text-[#0D6E6E]" : "border-[#C6C2B5] bg-white text-[#0F2933] hover:bg-[#F4F3EE]"}`}>
           <FileSpreadsheet className="w-3.5 h-3.5" />{showBulk ? "Fechar lista" : "Colar lista"}
         </button>
       </div>
@@ -111,8 +112,8 @@ export default function PrizeStudioTab({ slug, campaign, pin, onCampaignUpdated 
   });
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 space-y-4">
+    <div className="space-y-4">
+      <section className="rounded-2xl border border-[#DFDDD3] bg-white shadow-sm p-5 sm:p-6 space-y-4">
         <input ref={fileInputRef} type="file" accept=".csv,.txt,text/csv,text/plain" onChange={(e) => bulk.handleLoadPrizeFile(e, () => setShowBulk(true))} className="hidden" data-testid="input-prizes-csv-file-direct" />
         <PrizeStudioHeader prizesCount={campaign.prizes.length} totalUnits={derived.totalPrizeUnits} groupsCount={derived.orderedGroups.length} showGroups={showGroups} showBulk={showBulk} onToggleGroups={() => setShowGroups((v) => !v)} onToggleBulk={() => setShowBulk((v) => !v)} onOpenCsvPicker={() => fileInputRef.current?.click()} />
         <PrizeQuickAddCard orderedGroups={derived.orderedGroups} groupById={derived.groupById} itemActions={itemActions} />

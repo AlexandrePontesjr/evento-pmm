@@ -96,7 +96,7 @@ export default function EventPanelPage() {
 
   return (
     <>
-      <EventPanelShell title={campaign.name} activeModuleCount={listEnabledModuleIds(modules).length} primaryColor={campaign.theme.palette.primary || "#0D6E6E"} navItems={navItems} activeTab={activeTab} onSelectTab={selectTab} onOpenModules={() => setSheetOpen(true)} onBack={() => setLocation("/")}>
+      <EventPanelShell title={campaign.name} activeModuleCount={listEnabledModuleIds(modules).length} primaryColor={campaign.theme.palette.primary || "#0D6E6E"} navItems={navItems} activeTab={activeTab} onSelectTab={selectTab} onOpenModules={() => setSheetOpen(true)} onOpenStudio={() => setLocation(`/evento/${slug}/estudio`)} onBack={() => setLocation("/")}>
         <PanelTabContent tab={activeTab} campaign={campaign} canEdit={canEdit} onCampaignUpdated={setCampaign} onSelectTab={selectTab} onNavigate={setLocation} onEnableModule={(id) => void handleToggleModule(id, true)} />
       </EventPanelShell>
       <ModulesBottomSheet open={sheetOpen} modules={modules} canEdit={canEdit} savingId={savingId} onToggle={(id) => void handleToggleModule(id)} onClose={() => setSheetOpen(false)} />

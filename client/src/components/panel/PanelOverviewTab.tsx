@@ -19,8 +19,9 @@ function QuickActionsCard({
     <div className="rounded-2xl bg-white border border-[#DFDDD3] p-4 space-y-2.5 shadow-sm">
       <h2 className="text-sm font-extrabold text-[#0F2933]">Ações rápidas</h2>
       <div className="flex flex-col gap-2">
-        <button type="button" onClick={() => onSelectTab("participants")} className="min-h-[44px] rounded-xl bg-[#0D6E6E] text-white text-xs font-bold px-3">Participantes & Check-in</button>
-        {modules.inscricao.enabled && <button type="button" onClick={() => onNavigate(`/evento/${slug}/portal`)} className="min-h-[44px] rounded-xl border border-[#C6C2B5] bg-white text-xs font-bold px-3">Abrir Portal do Participante</button>}
+        <button type="button" onClick={() => onSelectTab("participants")} className="min-h-[44px] rounded-xl bg-[#0D6E6E] hover:bg-[#095454] text-white text-xs font-bold px-3 transition">Participantes & Check-in</button>
+        <button type="button" onClick={() => onNavigate(`/evento/${slug}/estudio`)} className="min-h-[44px] rounded-xl border border-[#C6C2B5] bg-white hover:bg-[#F4F3EE] text-xs font-bold px-3 text-[#0F2933] transition">Estúdio Visual & Tema</button>
+        {modules.inscricao.enabled && <button type="button" onClick={() => onNavigate(`/evento/${slug}/portal`)} className="min-h-[44px] rounded-xl border border-[#C6C2B5] bg-white hover:bg-[#F4F3EE] text-xs font-bold px-3 text-[#0F2933] transition">Abrir Portal do Participante</button>}
         {modules.buffet.enabled && <button type="button" onClick={() => onSelectTab("buffet")} className="min-h-[44px] rounded-xl border border-[#C6C2B5] bg-white text-xs font-bold px-3">Mapa do Buffet & Alergias</button>}
         {modules.cracha.enabled && <button type="button" onClick={() => onSelectTab("cracha")} className="min-h-[44px] rounded-xl border border-[#C6C2B5] bg-white text-xs font-bold px-3">Estúdio de Crachás</button>}
         {modules.sorteio.enabled && <button type="button" onClick={() => onNavigate(`/evento/${slug}`)} className="min-h-[44px] rounded-xl border border-[#C6C2B5] bg-white text-xs font-bold px-3">Palco 3D do Sorteio</button>}

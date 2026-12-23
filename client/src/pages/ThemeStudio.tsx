@@ -7,7 +7,7 @@ import { resolveAvatarLineup } from "@/lib/avatarCatalog";
 import LoginPage from "@/pages/LoginPage";
 import { useThemeStudioState, type StudioTab } from "./theme-studio/useThemeStudioState";
 import { ThemeStudioHeader, ThemeStudioMobileSaveBar } from "./theme-studio/ThemeStudioHeader";
-import { ThemeStudioRail } from "./theme-studio/ThemeStudioRail";
+import { ThemeStudioMobileTabs, ThemeStudioSidebar } from "./theme-studio/ThemeStudioRail";
 import { ThemeStudioLivePreview, type PreviewMode } from "./theme-studio/ThemeStudioLivePreview";
 import { ThemeIdentitySection, ThemeStageSection } from "./theme-studio/ThemeVisualTab";
 import { ThemeParticipantsTab } from "./theme-studio/ThemeParticipantsTab";
@@ -83,6 +83,43 @@ function ThemeStudioActivePanel({
   );
 }
 
+function ThemeStudioWorkspace({
+  slug, tab, previewMode, setPreviewMode, state, avatarsCount, onSelectTab, onNavigate,
+}: {
+  slug: string;
+  tab: StudioTab;
+  previewMode: PreviewMode;
+  setPreviewMode: (mode: PreviewMode) => void;
+  state: ReturnType<typeof useThemeStudioState>;
+  avatarsCount: number;
+  onSelectTab: (next: StudioTab) => void;
+  onNavigate: (path: string) => void;
+}) {
+  const { campaign, draftTheme } = state;
+  if (!campaign || !draftTheme) return null;
+  const checkedInCount = campaign.participants.filter((p) => p.checkedIn).length;
+  return (
+    <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[240px_1fr]">
+      <ThemeStudioSidebar
+        tab={tab} slug={slug} prizesCount={campaign.prizes.length} participantsCount={campaign.participants.length}
+        avatarsCount={avatarsCount} onSelectTab={onSelectTab} onNavigate={onNavigate}
+      />
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 pb-28 sm:pb-12">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
+          <div className="min-w-0">
+            <ThemeStudioActivePanel tab={tab} slug={slug} state={state} onNavigate={onNavigate} onFocusPreview={setPreviewMode} />
+          </div>
+          <ThemeStudioLivePreview
+            previewMode={previewMode} onChangePreviewMode={setPreviewMode} campaignName={state.campaignName}
+            draftTheme={draftTheme} prizesCount={campaign.prizes.length} participantsCount={campaign.participants.length}
+            checkedInCount={checkedInCount} checkinMode={state.checkinMode} requireCheckin={state.requireCheckin} allowRepeat={state.allowRepeat}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}
+
 export default function ThemeStudio() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug || "dsti-2026";
@@ -94,17 +131,14 @@ export default function ThemeStudio() {
 
   if (state.authLoading || state.loading || !campaign || !draftTheme) {
     return (
-      <div className="min-h-[100dvh] bg-[#f4f7fa] flex items-center justify-center">
-        <Loader2 className="w-7 h-7 animate-spin text-slate-500" />
+      <div className="min-h-[100dvh] bg-[#F4F3EE] flex items-center justify-center">
+        <Loader2 className="w-7 h-7 animate-spin text-[#0D6E6E]" />
       </div>
     );
   }
-  if (!state.authenticated) {
-    return <LoginPage />;
-  }
+  if (!state.authenticated) return <LoginPage />;
 
   const avatarsCount = draftTheme.stage.avatarMode === "none" ? 0 : resolveAvatarLineup(draftTheme.stage, state.customAvatars).length;
-  const checkedInCount = campaign.participants.filter((p) => p.checkedIn).length;
   const handleSelectTab = (next: StudioTab) => {
     setTab(next);
     if (next === "identity" || next === "stage") setPreviewMode("stage");
@@ -112,26 +146,10 @@ export default function ThemeStudio() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#f4f7fa] text-slate-900 pb-28 sm:pb-12">
-      <ThemeStudioHeader
-        slug={slug} campaignSlug={campaign.slug} campaignName={state.campaignName}
-        saving={security.saving}
-        onNavigate={setLocation} onLogout={() => void state.logout()} onSave={() => void security.handleSaveThemeAndSettings()}
-      />
-      <main className="max-w-[1380px] mx-auto px-3.5 sm:px-6 pt-5 grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_360px] gap-5 items-start">
-        <ThemeStudioRail
-          tab={tab} slug={slug} prizesCount={campaign.prizes.length} participantsCount={campaign.participants.length}
-          avatarsCount={avatarsCount} onSelectTab={handleSelectTab} onNavigate={setLocation}
-        />
-        <div className="min-w-0">
-          <ThemeStudioActivePanel tab={tab} slug={slug} state={state} onNavigate={setLocation} onFocusPreview={setPreviewMode} />
-        </div>
-        <ThemeStudioLivePreview
-          previewMode={previewMode} onChangePreviewMode={setPreviewMode} campaignName={state.campaignName}
-          draftTheme={draftTheme} prizesCount={campaign.prizes.length} participantsCount={campaign.participants.length}
-          checkedInCount={checkedInCount} checkinMode={state.checkinMode} requireCheckin={state.requireCheckin} allowRepeat={state.allowRepeat}
-        />
-      </main>
+    <div className="min-h-[100dvh] flex flex-col bg-[#F4F3EE] text-[#0F2933] font-sans">
+      <ThemeStudioHeader slug={slug} campaignSlug={campaign.slug} campaignName={state.campaignName} saving={security.saving} onNavigate={setLocation} onLogout={() => void state.logout()} onSave={() => void security.handleSaveThemeAndSettings()} />
+      <ThemeStudioMobileTabs tab={tab} prizesCount={campaign.prizes.length} participantsCount={campaign.participants.length} onSelectTab={handleSelectTab} />
+      <ThemeStudioWorkspace slug={slug} tab={tab} previewMode={previewMode} setPreviewMode={setPreviewMode} state={state} avatarsCount={avatarsCount} onSelectTab={handleSelectTab} onNavigate={setLocation} />
       <ThemeStudioMobileSaveBar saving={security.saving} onGoToStage={() => setLocation(`/evento/${slug}`)} onSave={() => void security.handleSaveThemeAndSettings()} />
     </div>
   );

@@ -68,7 +68,7 @@ function StageActionDock(props: {
 }) {
   const base = "inline-flex items-center justify-center gap-1.5 rounded-[10px] border px-3.5 py-2 text-xs font-bold transition";
   const idle = "bg-white/10 hover:bg-white/20 border-white/15 text-white";
-  const active = "bg-[#1e7880] border-teal-300/50 text-white shadow-sm";
+  const active = "bg-[#0D6E6E] border-teal-300/50 text-white shadow-sm";
   const title = props.selectedCampaignName ? `Abrir palco de ${props.selectedCampaignName}` : "Nenhum evento disponível";
 
   return (
@@ -131,8 +131,8 @@ export default function AvatarHeroStage(props: AvatarHeroStageProps) {
   return (
     <section
       data-testid="avatar-hero-stage"
-      style={{ background: "linear-gradient(160deg, #0f172a 0%, #152b34 100%)" }}
-      className="text-white rounded-[22px] p-5 min-h-[490px] lg:min-h-[540px] flex flex-col justify-between shadow-[0_22px_44px_-24px_rgba(15,23,42,0.5)]"
+      style={{ background: "linear-gradient(160deg, #0F2933 0%, #163844 100%)" }}
+      className="text-white rounded-2xl p-5 min-h-[490px] lg:min-h-[540px] flex flex-col justify-between shadow-[0_22px_44px_-24px_rgba(15,41,51,0.5)]"
     >
       <StageHeaderBar avatar={props.avatar} customAvatar={props.customAvatar} modelStatus={ctrl.modelStatus} isClapping={ctrl.testClapping} isSpeaking={ctrl.testSpeaking} />
       <div className="relative flex-1 flex flex-col items-center justify-center py-3 min-h-[320px] sm:min-h-[360px]">

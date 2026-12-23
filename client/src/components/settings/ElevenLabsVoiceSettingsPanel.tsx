@@ -28,7 +28,7 @@ export default function ElevenLabsVoiceSettingsPanel({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/50">
+    <div className="rounded-xl border border-[#DFDDD3] bg-[#F4F3EE]/60">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
@@ -36,29 +36,29 @@ export default function ElevenLabsVoiceSettingsPanel({
         className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left"
       >
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-[#1e7880]" />
-          <span className="text-xs font-semibold text-slate-800">
+          <SlidersHorizontal className="w-4 h-4 text-[#0D6E6E]" />
+          <span className="text-xs font-semibold text-[#0F2933]">
             Ajustes Finos de Voz (<code className="font-mono">voice_settings</code>)
           </span>
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
               value.enabled
-                ? "bg-[#eef8f8] text-[#165e65] border border-[#1e7880]/25"
-                : "bg-slate-200/70 text-slate-600"
+                ? "bg-[#E3F2F2] text-[#0D6E6E] border border-[#C0E0E0]"
+                : "bg-[#EAE8E0] text-[#4E636C]"
             }`}
           >
             {value.enabled ? "Manual ativo" : "Automático por modo"}
           </span>
         </div>
         {expanded ? (
-          <ChevronUp className="w-4 h-4 text-slate-500" />
+          <ChevronUp className="w-4 h-4 text-[#71858E]" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-slate-500" />
+          <ChevronDown className="w-4 h-4 text-[#71858E]" />
         )}
       </button>
 
       {expanded && (
-        <div className="border-t border-slate-200 p-3.5 space-y-3.5 bg-white rounded-b-xl">
+        <div className="border-t border-[#DFDDD3] p-3.5 space-y-3.5 bg-white rounded-b-xl">
           <label className="flex items-center justify-between gap-3 cursor-pointer">
             <div>
               <div className="text-xs font-semibold text-slate-800">
@@ -73,7 +73,7 @@ export default function ElevenLabsVoiceSettingsPanel({
               checked={value.enabled}
               onChange={(e) => updateField("enabled", e.target.checked)}
               data-testid="checkbox-voice-settings-enabled"
-              className="h-4 w-4 rounded border-slate-300 text-[#1e7880] focus:ring-[#1e7880]"
+              className="h-4 w-4 rounded border-slate-300 text-[#0D6E6E] focus:ring-[#0D6E6E]"
             />
           </label>
 
@@ -105,7 +105,7 @@ export default function ElevenLabsVoiceSettingsPanel({
                   step={0.05}
                   value={value.stability}
                   onChange={(e) => updateField("stability", parseFloat(e.target.value))}
-                  className="w-full accent-[#1e7880]"
+                  className="w-full accent-[#0D6E6E]"
                 />
                 <p className="text-[11px] text-slate-500">
                   Menor = mais expressivo; maior = tom mais estável.
@@ -126,7 +126,7 @@ export default function ElevenLabsVoiceSettingsPanel({
                   step={0.05}
                   value={value.similarityBoost}
                   onChange={(e) => updateField("similarityBoost", parseFloat(e.target.value))}
-                  className="w-full accent-[#1e7880]"
+                  className="w-full accent-[#0D6E6E]"
                 />
                 <p className="text-[11px] text-slate-500">
                   Fidelidade à amostra original da voz.
@@ -149,7 +149,7 @@ export default function ElevenLabsVoiceSettingsPanel({
                       step={0.05}
                       value={value.style ?? 0}
                       onChange={(e) => updateField("style", parseFloat(e.target.value))}
-                      className="w-full accent-[#1e7880]"
+                      className="w-full accent-[#0D6E6E]"
                     />
                   </div>
 
@@ -167,7 +167,7 @@ export default function ElevenLabsVoiceSettingsPanel({
                       step={0.02}
                       value={value.speed ?? 1}
                       onChange={(e) => updateField("speed", parseFloat(e.target.value))}
-                      className="w-full accent-[#1e7880]"
+                      className="w-full accent-[#0D6E6E]"
                     />
                     <p className="text-[11px] text-slate-500">
                       Faixa natural 0.70x–1.20x (API REST suporta 0.25–4.0).
@@ -190,7 +190,7 @@ export default function ElevenLabsVoiceSettingsPanel({
 
           {isV4 && (
             <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
-              <Info className="w-3.5 h-3.5 text-[#1e7880] shrink-0 mt-0.5" />
+              <Info className="w-3.5 h-3.5 text-[#0D6E6E] shrink-0 mt-0.5" />
               <span>
                 No <strong>Eleven v4</strong>, apenas Estabilidade e Similaridade são aplicados pela API; controle ritmo e emoção por pontuação e tags de áudio como{" "}
                 <code className="font-mono">[excited]</code> ou <code className="font-mono">[warm]</code>.
@@ -200,7 +200,7 @@ export default function ElevenLabsVoiceSettingsPanel({
 
           {isFlash && (
             <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
-              <Info className="w-3.5 h-3.5 text-[#1e7880] shrink-0 mt-0.5" />
+              <Info className="w-3.5 h-3.5 text-[#0D6E6E] shrink-0 mt-0.5" />
               <span>
                 Modelos <strong>Flash</strong> priorizam latência mínima (~75ms) e podem ignorar parte dos ajustes finos de estilo.
               </span>

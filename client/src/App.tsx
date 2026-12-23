@@ -31,8 +31,8 @@ function RequireAuth({ component: Component }: { component: ComponentType }) {
   const { loading, authenticated } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-slate-50 via-white to-slate-100 flex items-center justify-center">
-        <Loader2 className="w-7 h-7 animate-spin text-slate-500" />
+      <div className="min-h-[100dvh] bg-[#F4F3EE] flex items-center justify-center">
+        <Loader2 className="w-7 h-7 animate-spin text-[#0D6E6E]" />
       </div>
     );
   }
@@ -60,14 +60,11 @@ function Router() {
         <Route path="/evento/:slug/checkin" component={CheckinPage} />
         <Route path="/evento/:slug/participantes">{() => <RequireAuth component={ParticipantsControlPage} />}</Route>
         <Route path="/evento/:slug/checkin-qr" component={CheckinQrPrintPage} />
-        <Route path="/evento/:slug/painel">{() => <RequireAuth component={EventPanelPage} />}</Route>
-        <Route path="/evento/:slug/painel/:tab">{() => <RequireAuth component={EventPanelPage} />}</Route>
+        <Route path="/evento/:slug/painel/:tab?">{() => <RequireAuth component={EventPanelPage} />}</Route>
         <Route path="/evento/:slug/portal" component={ParticipantPortalPage} />
-        <Route path="/evento/:slug/credencial" component={ParticipantPortalPage} />
-        <Route path="/evento/:slug/credencial/:numero" component={ParticipantPortalPage} />
+        <Route path="/evento/:slug/credencial/:numero?" component={ParticipantPortalPage} />
         <Route path="/evento/:slug/buffet-scanner">{() => <RequireAuth component={BuffetScannerPage} />}</Route>
-        <Route path="/certificado/validar" component={CertificateValidatePage} />
-        <Route path="/certificado/validar/:code" component={CertificateValidatePage} />
+        <Route path="/certificado/validar/:code?" component={CertificateValidatePage} />
         <Route component={NotFound} />
       </Switch>
     </WouterRouter>

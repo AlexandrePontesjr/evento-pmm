@@ -131,21 +131,21 @@ export default function ElevenLabsVoiceList({
   return (
     <div
       data-testid="elevenlabs-voice-list"
-      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-3"
+      className="rounded-xl border border-[#DFDDD3] bg-[#F4F3EE]/60 p-3.5 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#71858E] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar voz por nome, idioma ou ID..."
-            className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400"
+            className="w-full rounded-lg border border-[#C6C2B5] bg-white pl-8 pr-3 py-1.5 text-xs text-[#0F2933] placeholder:text-[#71858E] focus:border-[#0D6E6E] focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
+        <div className="flex items-center gap-1 rounded-lg border border-[#DFDDD3] bg-white p-0.5">
           {(
             [
               { id: "all", label: "Todas" },
@@ -159,8 +159,8 @@ export default function ElevenLabsVoiceList({
               onClick={() => setFilter(tab.id)}
               className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                 filter === tab.id
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#0F2933] text-white"
+                  : "text-[#4E636C] hover:text-[#0F2933]"
               }`}
             >
               {tab.label}
@@ -185,18 +185,18 @@ export default function ElevenLabsVoiceList({
             return (
               <div
                 key={voice.voiceId}
-                className="rounded-xl border border-slate-200 bg-white p-2.5 flex flex-wrap items-center justify-between gap-2"
+                className="rounded-xl border border-[#DFDDD3] bg-white p-2.5 flex flex-wrap items-center justify-between gap-2"
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-900 truncate">
+                    <span className="text-xs font-bold text-[#0F2933] truncate">
                       {voice.name}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         voice.isCustom
-                          ? "bg-[#eef8f8] text-[#165e65] border border-[#1e7880]/20"
-                          : "bg-slate-100 text-slate-600"
+                          ? "bg-[#E3F2F2] text-[#0D6E6E] border border-[#C0E0E0]"
+                          : "bg-[#F4F3EE] text-[#4E636C]"
                       }`}
                     >
                       {voice.category}
@@ -248,7 +248,7 @@ export default function ElevenLabsVoiceList({
                         </>
                       ) : (
                         <>
-                          <Play className="w-3 h-3 text-[#1e7880]" />
+                          <Play className="w-3 h-3 text-[#0D6E6E]" />
                           Preview
                         </>
                       )}
@@ -275,8 +275,8 @@ export default function ElevenLabsVoiceList({
                     onClick={() => onSelectPrimary(voice.voiceId)}
                     className={`rounded-lg px-2 py-1 text-[11px] font-semibold border transition ${
                       isPrimary
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                        ? "bg-[#0F2933] text-white border-[#0F2933]"
+                        : "bg-white text-[#4E636C] border-[#DFDDD3] hover:bg-[#F4F3EE]"
                     }`}
                   >
                     {isPrimary ? "Principal ✓" : "Principal"}
@@ -287,8 +287,8 @@ export default function ElevenLabsVoiceList({
                     onClick={() => onSelectSecret(voice.voiceId)}
                     className={`rounded-lg px-2 py-1 text-[11px] font-semibold border transition ${
                       isSecret
-                        ? "bg-[#1e7880] text-white border-[#1e7880]"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                        ? "bg-[#0D6E6E] text-white border-[#0D6E6E]"
+                        : "bg-white text-[#4E636C] border-[#DFDDD3] hover:bg-[#F4F3EE]"
                     }`}
                   >
                     {isSecret ? "Secreta ✓" : "Secreta"}
