@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" role="img" aria-label="Prefeitura de Manaus">
+  <!-- Coat of arms (Brasão de Manaus) -->
+  <g transform="translate(8, 5)">
+    <!-- Laurel / tropical leaves behind shield -->
+    <path d="M21 67 C8 59, 6 42, 13 30 C16 35, 17 42, 18 50 C20 56, 22 61, 25 65 Z" fill="#4A8B45"/>
+    <path d="M51 67 C64 59, 66 42, 59 30 C56 35, 55 42, 54 50 C52 56, 50 61, 47 65 Z" fill="#4A8B45"/>
+    <path d="M18 69 C11 65, 9 58, 12 52 C15 55, 18 60, 22 65 Z" fill="#6BB05A"/>
+    <path d="M54 69 C61 65, 63 58, 60 52 C57 55, 54 60, 50 65 Z" fill="#6BB05A"/>
+
+    <!-- Golden mural crown -->
+    <g fill="#D8A657" stroke="#7A4C23" stroke-width="1.2" stroke-linejoin="round">
+      <rect x="20" y="13" width="32" height="9" rx="1"/>
+      <rect x="19" y="8" width="7" height="6" rx="0.8"/>
+      <rect x="28.5" y="7" width="15" height="7" rx="0.8"/>
+      <rect x="46" y="8" width="7" height="6" rx="0.8"/>
+      <rect x="22" y="16" width="4" height="4" fill="#7A4C23" stroke="none"/>
+      <rect x="34" y="15.5" width="4" height="4.5" fill="#7A4C23" stroke="none"/>
+      <rect x="46" y="16" width="4" height="4" fill="#7A4C23" stroke="none"/>
+    </g>
+
+    <!-- Heraldic shield frame -->
+    <path d="M17 22 H55 V47 C55 61, 46 69, 36 74 C26 69, 17 61, 17 47 Z" fill="#E8DCC3" stroke="#9A5B32" stroke-width="2.6" stroke-linejoin="round"/>
+    <clipPath id="shield-inner">
+      <path d="M19.5 24.5 H52.5 V46.5 C52.5 59, 44.5 66.5, 36 71 C27.5 66.5, 19.5 59, 19.5 46.5 Z"/>
+    </clipPath>
+
+    <g clip-path="url(#shield-inner)">
+      <!-- Sky -->
+      <rect x="19" y="24" width="34" height="24" fill="#B6D7EC"/>
+      <!-- Sun -->
+      <circle cx="36" cy="37" r="6.5" fill="#F2C94C"/>
+      <!-- Distant forest hills -->
+      <path d="M19 46 Q28 38, 36 44 Q45 38, 53 46 V52 H19 Z" fill="#4E944F"/>
+      <!-- Encontro das Águas (Rio Negro + Solimões) -->
+      <path d="M19 47 Q28 45, 36 49 T53 48 V73 H19 Z" fill="#3B79B0"/>
+      <path d="M19 54 Q29 50, 38 56 T53 53 V73 H19 Z" fill="#C9A26B"/>
+      <path d="M19 60 Q28 57, 36 62 T53 60 V73 H19 Z" fill="#2A5885"/>
+      <!-- Central golden band accent -->
+      <rect x="19" y="24" width="34" height="6" fill="#A64B3A" opacity="0.85"/>
+      <path d="M36 25.3 L37 27.6 L39.4 27.8 L37.6 29.2 L38.1 31.4 L36 30.1 L33.9 31.4 L34.4 29.2 L32.6 27.8 L35 27.6 Z" fill="#F5D061" transform="scale(0.65) translate(19.4,13.3)"/>
+    </g>
+
+    <!-- Bottom motto scroll ribbon -->
+    <path d="M10 66 Q22 72, 36 74 Q50 72, 62 66 L64 73 Q50 80, 36 82 Q22 80, 8 73 Z" fill="#E8C678" stroke="#8C5A2B" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13 69 Q24 74.5, 36 76.2 Q48 74.5, 59 69" fill="none" stroke="#8C5A2B" stroke-width="1" opacity="0.65"/>
+  </g>
+
+  <!-- Stacked Prefeitura de Manaus wordmark -->
+  <g fill="#FFFFFF" font-family="'Montserrat', 'Nunito', sans-serif">
+    <text x="92" y="34" font-size="15.5" font-weight="500" letter-spacing="0.2" opacity="0.96">Prefeitura de</text>
+    <text x="90" y="70" font-size="38" font-weight="700" letter-spacing="-0.8">Manaus</text>
+  </g>
+</svg>

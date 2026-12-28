@@ -1,4 +1,4 @@
-import { Calendar, MapPin, MoreHorizontal, Palette, Play, QrCode, Smartphone, Trash2, Users } from "lucide-react";
+import { Calendar, MapPin, MoreHorizontal, Palette, Play, Printer, QrCode, Smartphone, Trash2, Users } from "lucide-react";
 import { EVENT_PRESETS, LEGACY_DEFAULT_MODULES, MODULE_CATALOG, type CampaignSummary, type ModuleId } from "@shared/campaignSchema";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -24,6 +24,7 @@ function buildMenuItems(slug: string) {
     { label: "Controle Remoto", path: `/evento/${slug}/controle`, icon: Smartphone, cls: "text-slate-600" },
     { label: "Check-in QR Code", path: `/evento/${slug}/checkin`, icon: QrCode, cls: "text-emerald-700" },
     { label: "Lista & Check-in", path: `/evento/${slug}/participantes`, icon: Users, cls: "text-[#0D6E6E]" },
+    { label: "Crachás (Impressão)", path: `/evento/${slug}/painel/cracha`, icon: Printer, cls: "text-[#0D6E6E]" },
     { label: "Tela QR / Cartaz A4", path: `/evento/${slug}/checkin-qr`, icon: QrCode, cls: "text-[#0D6E6E]" },
   ];
 }

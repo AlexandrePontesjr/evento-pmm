@@ -66,7 +66,7 @@ function PanelTopbar({
   onOpenStudio?: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#DFDDD3] safe-top">
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#DFDDD3] safe-top print:hidden">
       <div className="px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <button type="button" onClick={onBack} aria-label="Voltar ao Hub" className="w-10 h-10 rounded-xl border border-[#DFDDD3] bg-white hover:bg-[#F4F3EE] flex items-center justify-center shrink-0 transition">
@@ -87,7 +87,7 @@ function PanelTopbar({
 
 function PanelMobileTabs({ navItems, activeTab, primaryColor, onSelectTab }: { navItems: PanelNavItem[]; activeTab: PanelTabId; primaryColor: string; onSelectTab: (tab: PanelTabId) => void }) {
   return (
-    <div className="lg:hidden flex gap-1.5 px-3.5 py-2 bg-white border-b border-[#DFDDD3] overflow-x-auto no-scrollbar">
+    <div className="lg:hidden flex gap-1.5 px-3.5 py-2 bg-white border-b border-[#DFDDD3] overflow-x-auto no-scrollbar print:hidden">
       {navItems.map((item) => {
         const active = activeTab === item.id;
         return (
@@ -117,7 +117,7 @@ function PanelBottomNav({ activeTab, primaryColor, onSelectTab, onOpenModules }:
     { id: "reports", label: "Relat.", onClick: () => onSelectTab("reports"), active: activeTab === "reports" },
   ];
   return (
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#DFDDD3] grid grid-cols-4 px-2 py-1.5 safe-bottom">
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#DFDDD3] grid grid-cols-4 px-2 py-1.5 safe-bottom print:hidden">
       {buttons.map((btn) => (
         <button
           key={btn.id}
@@ -135,11 +135,11 @@ function PanelBottomNav({ activeTab, primaryColor, onSelectTab, onOpenModules }:
 
 export function EventPanelShell({ title, activeModuleCount, primaryColor, navItems, activeTab, onSelectTab, onOpenModules, onOpenStudio, onBack, children }: EventPanelShellProps) {
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F4F3EE] text-[#0F2933] font-sans">
+    <div className="min-h-[100dvh] flex flex-col bg-[#F4F3EE] text-[#0F2933] font-sans print:block print:bg-white print:min-h-0">
       <PanelTopbar title={title} activeModuleCount={activeModuleCount} primaryColor={primaryColor} onBack={onBack} onOpenModules={onOpenModules} onOpenStudio={onOpenStudio} />
       <PanelMobileTabs navItems={navItems} activeTab={activeTab} primaryColor={primaryColor} onSelectTab={onSelectTab} />
-      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:flex flex-col gap-1 bg-white border-r border-[#DFDDD3] p-3">
+      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[240px_1fr] print:block">
+        <aside className="hidden lg:flex flex-col gap-1 bg-white border-r border-[#DFDDD3] p-3 print:hidden">
           {navItems.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -175,7 +175,7 @@ export function EventPanelShell({ title, activeModuleCount, primaryColor, navIte
             </>
           )}
         </aside>
-        <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 pb-24 lg:pb-10">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 pb-24 lg:pb-10 print:max-w-none print:p-0 print:m-0">
           {children}
         </main>
       </div>
